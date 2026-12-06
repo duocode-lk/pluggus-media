@@ -130,6 +130,30 @@ export const router = createBrowserRouter([
             lazy: () =>
               import('./admin/inbox/MessagesPage').then((m) => ({ Component: m.MessagesPage })),
           },
+          {
+            path: 'reports',
+            lazy: () =>
+              import('./admin/reports/ReportsPage').then((m) => ({ Component: m.ReportsPage })),
+          },
+          {
+            path: 'staff',
+            lazy: () => import('./admin/staff/StaffPage').then((m) => ({ Component: m.StaffPage })),
+          },
+          {
+            path: 'activity',
+            lazy: () =>
+              import('./admin/activity/ActivityPage').then((m) => ({ Component: m.ActivityPage })),
+          },
+          {
+            path: 'settings',
+            lazy: () =>
+              import('./admin/settings/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
+          },
+          {
+            path: 'account',
+            lazy: () =>
+              import('./admin/account/AccountPage').then((m) => ({ Component: m.AccountPage })),
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

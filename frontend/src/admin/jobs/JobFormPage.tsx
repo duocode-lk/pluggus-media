@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Dialog } from '../../components/Dialog';
@@ -8,7 +8,8 @@ import { handleSubmitError } from '../../forms/submit';
 import { JobCard } from '../../jobs/JobCard';
 import { useSeo } from '../../lib/seo';
 import { type JobInput, type JobValues, jobInput } from '../../shared/admin';
-import { DISTRICTS, JOB_TYPES, PAY_BASES, WORKING_DAYS } from '../../shared/constants';
+import { formatLKR } from '../../lib/format';
+import { DISTRICTS, JOB_TYPES, PAY_BASES, PAY_SUFFIX, WORKING_DAYS } from '../../shared/constants';
 import { jobDuration } from '../../shared/duration';
 import {
   type CompanyOption,
@@ -21,6 +22,7 @@ import {
 import { Loaded, PageHead } from '../ui/parts';
 import ui from '../ui/ui.module.css';
 import { CustomDates } from './CustomDates';
+import { type PayDefaults, defaultRates } from './payDefaults';
 import type { AdminJob, JobDetail } from './types';
 
 const EMPTY: JobInput = {
@@ -96,6 +98,22 @@ function JobForm({ id, initial, status }: { id?: string; initial: JobInput; stat
     });
   const { errors, isSubmitting } = formState;
   const workingDays = useWatch({ control, name: 'workingDays' });
+  const payBasis = useWatch({ control, name: 'payBasis' });
+  const defaults = useAdminQuery<PayDefaults>('/settings/pay-defaults');
+  const suggested = defaultRates(defaults.data, payBasis);
+  const useDefaults = () => {
+    if (!suggested) return;
+    setValue('payRate', suggested.pay, { shouldDirty: true, shouldValidate: true });
+    setValue('clientRate', suggested.client, { shouldDirty: true, shouldValidate: true });
+  };
+  // A new job starts at the default rates once they arrive (only if nothing was typed yet).
+  useEffect(() => {
+    if (id || !suggested) return;
+    if (getValues('payRate') === '' && getValues('clientRate') === '') {
+      setValue('payRate', suggested.pay);
+      setValue('clientRate', suggested.client);
+    }
+  }, [id, suggested, getValues, setValue]);
   const save = useAdminMutation(
     (v: JobValues) =>
       id ? send<{ id: string }>(`/jobs/${id}`, 'PUT', v) : send<{ id: string }>('/jobs', 'POST', v),
@@ -283,6 +301,17 @@ function JobForm({ id, initial, status }: { id?: string; initial: JobInput; stat
                 )}
               </Field>
             </div>
+            {suggested && (
+              <button
+                className={ui.linkBtn}
+                type="button"
+                onClick={useDefaults}
+                style={{ justifySelf: 'start' }}
+              >
+                Use the default: {formatLKR(suggested.pay)} {PAY_SUFFIX[payBasis]}, client{' '}
+                {formatLKR(suggested.client)}
+              </button>
+            )}
             <div className="g2">
               <Field
                 id="j-client"

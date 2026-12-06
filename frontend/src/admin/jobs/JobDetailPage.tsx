@@ -10,6 +10,7 @@ import {
 import { JOB_TYPES, PAY_SUFFIX, WORKING_DAYS } from '../../shared/constants';
 import { durationLabel } from '../../shared/duration';
 import { ApplicationsList } from '../applications/ApplicationsList';
+import { PayTab } from '../pay/PayTab';
 import { AssignTab } from '../schedule/AssignTab';
 import { AttendanceTab } from '../schedule/AttendanceTab';
 import { ScheduleTab } from '../schedule/ScheduleTab';
@@ -21,7 +22,7 @@ import ui from '../ui/ui.module.css';
 import styles from './Jobs.module.css';
 import type { AdminJob, JobDetail } from './types';
 
-type Tab = 'overview' | 'applicants' | 'schedule' | 'assign' | 'attendance';
+type Tab = 'overview' | 'applicants' | 'schedule' | 'assign' | 'attendance' | 'pay';
 
 const ACTION: Record<JobStatus, string> = {
   DRAFT: 'Back to draft',
@@ -59,6 +60,7 @@ function JobView({ detail }: { detail: JobDetail }) {
     ['schedule', 'Schedule', true],
     ['assign', 'Assign', can('assignments.manage') && job.status !== 'COMPLETED'],
     ['attendance', 'Attendance', can('attendance.mark')],
+    ['pay', 'Pay & billing', can('pay.approve')],
   ];
   const allowed = tabs.filter(([, , ok]) => ok).map(([k]) => k);
   const asked = search.get('tab') as Tab | null;
@@ -147,6 +149,8 @@ function JobView({ detail }: { detail: JobDetail }) {
         />
       ) : tab === 'attendance' ? (
         <AttendanceTab jobId={job.id} jobTitle={job.title} />
+      ) : tab === 'pay' ? (
+        <PayTab jobId={job.id} />
       ) : (
         <div className={ui.grid2}>
           <div>

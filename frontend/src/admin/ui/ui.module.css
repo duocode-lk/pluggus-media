@@ -196,7 +196,8 @@
   color: inherit;
   font-weight: 600;
 }
-.num {
+.num,
+.table th.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -453,4 +454,16 @@
   font: 600 14.5px var(--font-body);
   text-decoration: underline;
   cursor: pointer;
+}
+.notice {
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  border-radius: 14px;
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+  font-weight: 500;
+}
+.notice a {
+  color: inherit;
+  font-weight: 700;
 }

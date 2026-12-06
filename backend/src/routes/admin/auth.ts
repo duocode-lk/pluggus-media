@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, staffOf } from '../../auth/middleware.js';
-import { checkPassword } from '../../auth/passwords.js';
+import { checkPassword, hashPassword } from '../../auth/passwords.js';
 import { signToken } from '../../auth/tokens.js';
 import { prisma } from '../../db.js';
 import { HttpError } from '../../lib/errors.js';
 import { loginLimiter } from '../../lib/rate-limit.js';
 import { logActivity } from '../../services/activity.js';
+import { passwordChange } from '../../shared/admin.js';
 import { ROLE_PERMISSIONS, type Role } from '../../shared/permissions.js';
 
 export const authRouter = Router();
@@ -68,6 +69,35 @@ authRouter.post('/auth/logout', requireAuth, async (req, res) => {
       entity: 'StaffUser',
       entityId: staff.id,
       action: 'LOGOUT',
+      ip: req.ip,
+    }),
+  ]);
+  res.status(204).end();
+});
+
+/**
+ * Changes your own password. Every session ends (this one too), so a password someone else knew
+ * stops working everywhere; the dashboard sends you to sign in again.
+ */
+authRouter.post('/auth/password', requireAuth, loginLimiter, async (req, res) => {
+  const v = passwordChange.parse(req.body);
+  const staff = staffOf(req);
+  const user = await prisma.staffUser.findUniqueOrThrow({ where: { id: staff.id } });
+  if (!(await checkPassword(v.current, user.passwordHash))) {
+    throw new HttpError(400, 'WRONG_PASSWORD', 'Your current password is not right.', {
+      current: 'This is not your current password',
+    });
+  }
+  await prisma.$transaction([
+    prisma.staffUser.update({
+      where: { id: staff.id },
+      data: { passwordHash: await hashPassword(v.next), tokenVersion: { increment: 1 } },
+    }),
+    logActivity(prisma, {
+      staffUserId: staff.id,
+      entity: 'StaffUser',
+      entityId: staff.id,
+      action: 'CHANGE_PASSWORD',
       ip: req.ip,
     }),
   ]);

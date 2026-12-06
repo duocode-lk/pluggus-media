@@ -355,3 +355,103 @@ export const shiftUpdate = z
   .refine((v) => v.start !== v.end, { path: ['end'], message: 'The shift needs some length' });
 export type ShiftUpdate = z.input<typeof shiftUpdate>;
 export const supervisorLinkInput = z.object({ date: date() });
+
+// ── Pay ──────────────────────────────────────────────────────────────────────────────────────
+export const payPaidInput = z.object({
+  reference: text(80).min(2, 'Enter the bank or cash reference'),
+});
+
+// ── Staff users ──────────────────────────────────────────────────────────────────────────────
+export const STAFF_ROLES = ['OWNER', 'MANAGER', 'RECRUITER', 'COORDINATOR'] as const;
+export const staffCreate = z.object({
+  name: text(100).min(2, 'Enter a name'),
+  email,
+  role: z.enum(STAFF_ROLES, 'Choose a role'),
+  phone: nullable(phone.transform((v) => normalisePhone(v) ?? v)),
+});
+export type StaffCreate = z.input<typeof staffCreate>;
+export const staffUpdate = staffCreate.omit({ email: true }).extend({ active: z.boolean() });
+export type StaffUpdate = z.input<typeof staffUpdate>;
+
+// ── Settings ─────────────────────────────────────────────────────────────────────────────────
+const optionalPhone = z.preprocess(
+  (v) => (typeof v === 'string' ? v.trim() : v),
+  z.union([z.literal(''), phone.transform((v) => normalisePhone(v) ?? v)]),
+);
+const link = z.union([
+  z.literal(''),
+  z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^https:\/\/\S+$/, 'Use a full link starting with https://'),
+]);
+
+export const contactSettingInput = z.object({
+  phone: optionalPhone,
+  jobsPhone: optionalPhone,
+  whatsapp: optionalPhone,
+  email: z.union([z.literal(''), email]),
+  officeHours: text(100),
+  address: text(300),
+});
+export const socialSettingInput = z.object({
+  facebook: link,
+  instagram: link,
+  tiktok: link,
+  linkedin: link,
+});
+export const privacySettingInput = z.object({
+  updated: text(40).min(1, 'Say when it was last updated'),
+  text: text(20_000).min(20, 'Write the notice'),
+});
+export const facebookPageSettingInput = z.object({
+  pageId: text(40).regex(/^\d*$/, 'Page IDs are numbers only'),
+  pageName: text(100),
+});
+export const payDefaultsSettingInput = z.object({
+  PER_DAY: money('day rate'),
+  PER_HOUR: money('hourly rate'),
+  PER_MONTH: money('monthly rate'),
+  clientMarkupPercent: z.coerce
+    .number('Enter a percentage')
+    .min(0, "Can't be negative")
+    .max(500, 'Check the percentage'),
+});
+export const SETTING_INPUTS = {
+  contact: contactSettingInput,
+  social: socialSettingInput,
+  privacyNotice: privacySettingInput,
+  facebookPage: facebookPageSettingInput,
+  payDefaults: payDefaultsSettingInput,
+} as const;
+export type SettingKey = keyof typeof SETTING_INPUTS;
+export type SettingsValues = { [K in SettingKey]: z.output<(typeof SETTING_INPUTS)[K]> };
+
+// ── Reports ──────────────────────────────────────────────────────────────────────────────────
+/** Report kinds and their titles, in menu order. */
+export const REPORTS = {
+  placements: 'Placements by month',
+  'attendance-jobs': 'Attendance by job',
+  'attendance-workers': 'Attendance by worker',
+  'no-shows': 'No-shows',
+  pay: 'Pay by job',
+  billing: 'Client billing',
+  jobs: 'Jobs by type and district',
+  sources: 'Where people come from',
+} as const;
+export type ReportKind = keyof typeof REPORTS;
+
+// ── Own account ──────────────────────────────────────────────────────────────────────────────
+export const passwordChange = z
+  .object({
+    current: z.string().min(1, 'Enter your current password').max(200),
+    next: z.string().min(10, 'Use at least 10 characters').max(200, 'Keep it under 200 characters'),
+    confirm: z.string(),
+  })
+  .refine((v) => v.next === v.confirm, { path: ['confirm'], message: 'The passwords don’t match' })
+  .refine((v) => v.next !== v.current, {
+    path: ['next'],
+    message: 'Choose a password you haven’t used here',
+  });
+export type PasswordChange = z.input<typeof passwordChange>;

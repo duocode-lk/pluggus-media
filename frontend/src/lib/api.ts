@@ -21,7 +21,8 @@ type ErrorBody = {
   error?: { code?: string; message?: string; fields?: Record<string, string>; details?: unknown };
 };
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Calls the API with the staff token (if any); a failed response becomes an ApiError. */
+async function request(path: string, init: RequestInit): Promise<Response> {
   let res: Response;
   try {
     const token = getToken();
@@ -40,10 +41,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       'We could not reach the server. Check your connection and try again.',
     );
   }
-  const body: unknown = res.headers.get('content-type')?.includes('application/json')
-    ? await res.json().catch(() => null)
-    : null;
   if (!res.ok) {
+    const body: unknown = res.headers.get('content-type')?.includes('application/json')
+      ? await res.json().catch(() => null)
+      : null;
     const e = (body as ErrorBody | null)?.error;
     // The server no longer accepts the login (expired, signed out elsewhere, account switched off).
     if (res.status === 401 && e?.code === 'UNAUTHENTICATED') endSession();
@@ -55,5 +56,26 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       e?.details,
     );
   }
+  return res;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await request(path, init);
+  const body: unknown = res.headers.get('content-type')?.includes('application/json')
+    ? await res.json().catch(() => null)
+    : null;
   return body as T;
+}
+
+/** Downloads a file the API makes (a CSV export) and saves it under `filename`. */
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  const blob = await (await request(path, { headers: { Accept: '*/*' } })).blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

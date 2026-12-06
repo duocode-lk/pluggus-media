@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { Icon } from '../components/Icon';
 import { ThemeToggle } from '../layout/ThemeToggle';
-import { ROLES } from '../shared/permissions';
+import { type Permission, ROLES } from '../shared/permissions';
 import styles from './AdminLayout.module.css';
 import { useAuth } from './useAuth';
 import { ADMIN_NAV, PHONE_TABS } from './nav';
@@ -40,7 +40,11 @@ export function AdminLayout() {
   }
 
   const user = auth.user;
-  const items = ADMIN_NAV.filter((i) => auth.can(i.permission));
+  const items = ADMIN_NAV.filter((i) =>
+    (Array.isArray(i.permission) ? i.permission : [i.permission]).some((p: Permission) =>
+      auth.can(p),
+    ),
+  );
   const links = (cls: string | undefined, list = items) =>
     list.map((i) => (
       <NavLink key={i.to} to={i.to} end={i.end} className={cls}>
@@ -72,7 +76,11 @@ export function AdminLayout() {
             <Icon name="arrow" size={20} />
             <span>View website</span>
           </a>
-          <div className={styles.me}>
+          <NavLink
+            to="/admin/account"
+            className={styles.me}
+            aria-label={`Your account: ${user.name}`}
+          >
             <span className={styles.avatar} aria-hidden="true">
               {user.name.charAt(0)}
             </span>
@@ -80,7 +88,7 @@ export function AdminLayout() {
               <b>{user.name}</b>
               <small>{ROLES[user.role]}</small>
             </span>
-          </div>
+          </NavLink>
           <button className={styles.navLink} type="button" onClick={() => void auth.logout()}>
             <Icon name="logout" size={20} />
             <span>Sign out</span>
@@ -95,6 +103,14 @@ export function AdminLayout() {
           </Link>
           <div className={styles.topTools}>
             <ThemeToggle />
+            <Link
+              className={styles.iconBtn}
+              to="/admin/account"
+              aria-label={`Your account: ${user.name}`}
+              title="Your account"
+            >
+              <Icon name="person" size={20} />
+            </Link>
             <button
               className={styles.iconBtn}
               type="button"

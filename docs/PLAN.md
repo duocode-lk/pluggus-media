@@ -1,6 +1,6 @@
 # Pluggus Media demo: implementation plan
 
-Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–7 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
+Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–8 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
 
 ---
 
@@ -226,5 +226,12 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | REPLACED is set only by "Replace for the day": the person is marked Replaced for that shift and the standby person gets a one-day confirmed assignment at their own rate. Days that already have marks can't be removed from someone | Keeps the swap visible and the pay lines right | Milestone 7 |
 | 2026-12-06 | Supervisor links: random token, only its SHA-256 hash stored; works until 12 noon (Colombo) the day after the shift; the page shows names, roles and marks only, never phone numbers; it is noindex and sends no Referer | The link travels over WhatsApp to someone outside the company | Milestone 7 |
 | 2026-12-06 | One-tap attendance shows as the pressed button, without a toast | A roster of 30 people would otherwise fill the screen with toasts | Milestone 7 |
+| 2026-12-06 | Pay & billing needs `pay.approve`. A worker's pay can be approved only when all their attendance is approved; "paid" needs a bank or cash reference, and paid lines never change. Marking paid can't be undone in the dashboard | Pay matches signed-off attendance; payments leave a trail | Milestone 8 |
+| 2026-12-06 | Client billing is worked out from approved attendance × the job's client rate when shown, not stored | It can never drift from the attendance it is based on | Milestone 8 |
+| 2026-12-06 | Report definitions: attendance rate = present, late or left early ÷ shifts marked (replaced shifts left out); placements counted in the month the person said yes; pay and billing by shift date in the period. Default period: the last six whole months. Coordinators see only jobs they are in charge of | The brief names the reports but not how to count them | Milestone 8 |
+| 2026-12-06 | CSV files start with a UTF-8 BOM, and text cells starting with = + - @ get an apostrophe | Excel shows Sinhala and Tamil names correctly; a name or reference can't run as a formula | Milestone 8 |
+| 2026-12-06 | New staff and password resets get a one-time password from the server, shown once to the owner (there is no email sending). Staff change their own password under "Your account", which signs them out everywhere. The owner can't change their own role or switch themself off, and there is always one active owner | No email service in the demo; nobody can lock the company out | Milestone 8 |
+| 2026-12-06 | Managers read Settings and the Activity log; only the owner changes settings. Social links must start with https://. The activity log never shows fields whose names contain "hash", "password" or "token" | The brief's permission table; no unsafe links on the public site | Milestone 8 |
+| 2026-12-06 | Default pay rates in Settings fill in new jobs; the client rate adds the markup, rounded to LKR 50 | One place to change the usual rates | Milestone 8 |
 | 2026-12-06 | Candidate files open through a 60-second signed link, and every view, export and erase is in the activity log | Files stay private | Milestone 6 |
 | 2026-12-06 | "Create draft job" from a company request makes the company and contact if new and fills pay from Settings; advertising requests can't become jobs | Requests are the main way client work arrives | Milestone 6 |

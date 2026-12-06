@@ -104,3 +104,18 @@ export function formatPhone(e164: string): string {
   const m = /^\+94(\d{2})(\d{3})(\d{4})$/.exec(e164);
   return m ? `+94 ${m[1]} ${m[2]} ${m[3]}` : e164;
 }
+
+/** "6 Dec 2026, 2:15 pm" in Colombo time, for timestamps. */
+export function dateTime(iso: string): string {
+  return new Date(iso)
+    .toLocaleString('en-GB', {
+      timeZone: 'Asia/Colombo',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    })
+    .replace(/\s?([ap])m$/i, ' $1m');
+}

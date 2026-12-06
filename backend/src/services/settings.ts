@@ -50,3 +50,33 @@ export async function getPublicSettings(db: Db): Promise<PublicSettings> {
     privacyNotice: privacySetting.catch(FALLBACK.privacyNotice).parse(raw.privacyNotice),
   };
 }
+
+const facebookPageSetting = z.object({ pageId: z.string(), pageName: z.string() });
+const payDefaultsSetting = z.object({
+  PER_DAY: z.number(),
+  PER_HOUR: z.number(),
+  PER_MONTH: z.number(),
+  clientMarkupPercent: z.number(),
+});
+
+/** Every setting for the dashboard, with safe defaults for any that are missing. */
+export async function getAllSettings(db: Db) {
+  const [pub, rows] = await Promise.all([
+    getPublicSettings(db),
+    db.setting.findMany({ where: { key: { in: ['facebookPage', 'payDefaults'] } } }),
+  ]);
+  const raw = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  return {
+    ...pub,
+    social: {
+      facebook: pub.social.facebook ?? '',
+      instagram: pub.social.instagram ?? '',
+      tiktok: pub.social.tiktok ?? '',
+      linkedin: pub.social.linkedin ?? '',
+    },
+    facebookPage: facebookPageSetting.catch({ pageId: '', pageName: '' }).parse(raw.facebookPage),
+    payDefaults: payDefaultsSetting
+      .catch({ PER_DAY: 0, PER_HOUR: 0, PER_MONTH: 0, clientMarkupPercent: 0 })
+      .parse(raw.payDefaults),
+  };
+}
