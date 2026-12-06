@@ -45,6 +45,82 @@ export const router = createBrowserRouter([
             lazy: () =>
               import('./admin/overview/OverviewPage').then((m) => ({ Component: m.OverviewPage })),
           },
+          {
+            path: 'jobs',
+            lazy: () => import('./admin/jobs/JobsPage').then((m) => ({ Component: m.JobsPage })),
+          },
+          {
+            path: 'jobs/new',
+            lazy: () =>
+              import('./admin/jobs/JobFormPage').then((m) => ({ Component: m.JobFormPage })),
+          },
+          {
+            path: 'jobs/:id',
+            lazy: () =>
+              import('./admin/jobs/JobDetailPage').then((m) => ({ Component: m.JobDetailPage })),
+          },
+          {
+            path: 'jobs/:id/edit',
+            lazy: () =>
+              import('./admin/jobs/JobFormPage').then((m) => ({ Component: m.JobFormPage })),
+          },
+          {
+            path: 'applications',
+            lazy: () =>
+              import('./admin/applications/ApplicationsPage').then((m) => ({
+                Component: m.ApplicationsPage,
+              })),
+          },
+          {
+            path: 'candidates',
+            lazy: () =>
+              import('./admin/candidates/CandidatesPage').then((m) => ({
+                Component: m.CandidatesPage,
+              })),
+          },
+          {
+            path: 'candidates/new',
+            lazy: () =>
+              import('./admin/candidates/CandidateFormPage').then((m) => ({
+                Component: m.CandidateFormPage,
+              })),
+          },
+          {
+            path: 'candidates/:id',
+            lazy: () =>
+              import('./admin/candidates/CandidatePage').then((m) => ({
+                Component: m.CandidatePage,
+              })),
+          },
+          {
+            path: 'candidates/:id/edit',
+            lazy: () =>
+              import('./admin/candidates/CandidateFormPage').then((m) => ({
+                Component: m.CandidateFormPage,
+              })),
+          },
+          {
+            path: 'companies',
+            lazy: () =>
+              import('./admin/companies/CompaniesPage').then((m) => ({
+                Component: m.CompaniesPage,
+              })),
+          },
+          {
+            path: 'companies/:id',
+            lazy: () =>
+              import('./admin/companies/CompanyPage').then((m) => ({ Component: m.CompanyPage })),
+          },
+          {
+            path: 'requests',
+            lazy: () =>
+              import('./admin/inbox/RequestsPage').then((m) => ({ Component: m.RequestsPage })),
+          },
+          {
+            path: 'messages',
+            lazy: () =>
+              import('./admin/inbox/MessagesPage').then((m) => ({ Component: m.MessagesPage })),
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

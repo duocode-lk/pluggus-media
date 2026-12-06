@@ -1,15 +1,22 @@
+import { useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { Icon } from '../components/Icon';
 import { ThemeToggle } from '../layout/ThemeToggle';
 import { ROLES } from '../shared/permissions';
 import styles from './AdminLayout.module.css';
 import { useAuth } from './useAuth';
-import { ADMIN_NAV } from './nav';
+import { ADMIN_NAV, PHONE_TABS } from './nav';
 
 /** Signed-in dashboard: navy sidebar on desktop, bottom tabs on phones. */
 export function AdminLayout() {
   const auth = useAuth();
   const { pathname, search } = useLocation();
+  const [more, setMore] = useState(false);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setMore(false);
+  }
 
   if (auth.status === 'signed-out') {
     return <Navigate to={`/admin/login?next=${encodeURIComponent(pathname + search)}`} replace />;
@@ -34,13 +41,19 @@ export function AdminLayout() {
 
   const user = auth.user;
   const items = ADMIN_NAV.filter((i) => auth.can(i.permission));
-  const links = (cls: string | undefined) =>
-    items.map((i) => (
+  const links = (cls: string | undefined, list = items) =>
+    list.map((i) => (
       <NavLink key={i.to} to={i.to} end={i.end} className={cls}>
         <Icon name={i.icon} size={20} />
         <span>{i.label}</span>
       </NavLink>
     ));
+
+  // Phones: the first screens as tabs, the rest in a "More" menu when they don't all fit.
+  const split = items.length > PHONE_TABS + 1;
+  const tabs = split ? items.slice(0, PHONE_TABS) : items;
+  const rest = split ? items.slice(PHONE_TABS) : [];
+  const inRest = rest.some((i) => pathname.startsWith(i.to));
 
   return (
     <div className={styles.shell}>
@@ -102,7 +115,25 @@ export function AdminLayout() {
       </div>
 
       <nav aria-label="Dashboard" className={styles.tabs}>
-        {links(styles.tab)}
+        {links(styles.tab, tabs)}
+        {split && (
+          <button
+            className={styles.tab}
+            type="button"
+            aria-expanded={more}
+            aria-controls="more-menu"
+            aria-current={inRest ? 'page' : undefined}
+            onClick={() => setMore((m) => !m)}
+          >
+            <Icon name="more" size={20} />
+            <span>More</span>
+          </button>
+        )}
+        {more && (
+          <div id="more-menu" className={styles.moreMenu}>
+            {links(styles.navLink, rest)}
+          </div>
+        )}
       </nav>
     </div>
   );

@@ -1,6 +1,6 @@
 # Pluggus Media demo: implementation plan
 
-Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–5 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
+Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–6 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
 
 ---
 
@@ -216,3 +216,10 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | Signing out bumps `tokenVersion`, so it signs out every device; the API re-reads the staff user on each request, so switching an account off works at once | Simple, safe revocation without a token blacklist | Milestone 5 |
 | 2026-12-06 | Overview definitions: "new" = status NEW; new registrations = promoters created in the last 7 days; placements = confirmed or completed assignments, dated by response (or offer) time; attendance to approve = unapproved marks up to today; coverage counts running jobs (OPEN, CLOSED, FILLED) | The brief names the cards but not how to count them | Milestone 5 |
 | 2026-12-06 | Dashboard routes are lazy-loaded; Recharts loads only with the Overview | Keeps the public site's bundle unchanged | Milestone 5 |
+| 2026-12-06 | Admin list filters live in the address bar (`?status=OPEN&page=2`); tables turn into cards under 760 px; on phones the tab bar shows four screens and the rest under "More" | Filtered lists can be shared and survive "back"; seven tabs don't fit at 390 px | Milestone 6 |
+| 2026-12-06 | Job status changes follow `JOB_TRANSITIONS` in `shared/admin.ts` (e.g. a draft can only be published; a completed job can only be closed); publishing needs a pay rate above 0; a job with people assigned can't be deleted, only closed or completed | Keeps the schedule and pay history consistent | Milestone 6 |
+| 2026-12-06 | Job duration rules moved to `shared/duration.ts` so the dashboard's job preview matches the website | One rule, two places | Milestone 6 |
+| 2026-12-06 | Merging keeps the record you start from; the duplicate's applications, assignments and notes move across, empty fields are filled from it, and it is hidden (`mergedIntoId`). Adding a merged record's number again points at the kept record | Staff decide which record is right | Milestone 6 |
+| 2026-12-06 | "Delete their data" erases the person's details, notes, application messages, CV and photo, and those of any records merged into theirs; shift and pay rows stay without the name. Export gives a JSON file of everything held | PDPA requests; the accounts still add up | Milestone 6 |
+| 2026-12-06 | Candidate files open through a 60-second signed link, and every view, export and erase is in the activity log | Files stay private | Milestone 6 |
+| 2026-12-06 | "Create draft job" from a company request makes the company and contact if new and fills pay from Settings; advertising requests can't become jobs | Requests are the main way client work arrives | Milestone 6 |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type DurationInput, durationLabel, jobDuration } from '../../src/services/duration.js';
+import { type DurationInput, durationLabel, jobDuration } from '../../src/shared/duration.js';
 
 const job = (startDate: string | null, endDate: string | null): DurationInput => ({
   startDate,

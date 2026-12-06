@@ -13,6 +13,8 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   PUBLIC_SITE_URL: z.url().default('http://localhost:5173'),
+  /** The API's own public address, used in links it hands out (Facebook posts). Optional locally. */
+  PUBLIC_API_URL: z.url().optional(),
   SEED_PASSWORD: z.string().optional(),
   /** Folder for CVs and photos when S3_BUCKET is empty (development). */
   UPLOAD_DIR: z.string().default('uploads'),

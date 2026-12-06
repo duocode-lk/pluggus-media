@@ -1,18 +1,19 @@
 import { vi } from 'vitest';
 import type { PublicJob, PublicJobDetail, PublicSettings } from '../lib/types';
 
-const json = (body: unknown, status = 200) =>
+export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /**
- * Stubs fetch with answers keyed by API path (without /api and the query string).
- * Unknown paths answer 404. Returns the mock so tests can inspect the calls.
+ * Stubs fetch with answers keyed by API path (without /api and the query string), optionally
+ * with the method first ("POST /admin/jobs"). Unknown paths answer 404. Returns the mock so
+ * tests can inspect the calls.
  */
 export function mockApi(routes: Record<string, unknown | (() => Response)>) {
-  const fetch = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://test');
     const path = url.pathname.replace(/^\/api/, '');
-    const hit = routes[path];
+    const hit = routes[`${init?.method ?? 'GET'} ${path}`] ?? routes[path];
     if (hit === undefined) return json({ error: { code: 'NOT_FOUND', message: 'Not found' } }, 404);
     return typeof hit === 'function' ? (hit as () => Response)() : json(hit);
   });

@@ -20,11 +20,16 @@ export interface ShiftCoverage {
 }
 
 /** Confirmed people against people needed, for every running shift between two dates. */
-export async function shiftCoverage(db: Db, from: DateKey, to: DateKey): Promise<ShiftCoverage[]> {
+export async function shiftCoverage(
+  db: Db,
+  from: DateKey,
+  to: DateKey,
+  jobId?: string,
+): Promise<ShiftCoverage[]> {
   const shifts = await db.shift.findMany({
     where: {
       date: { gte: fromDateKey(from), lte: fromDateKey(to) },
-      job: { deletedAt: null, status: { in: RUNNING } },
+      ...(jobId ? { jobId } : { job: { deletedAt: null, status: { in: RUNNING } } }),
     },
     select: { id: true, jobId: true, date: true, start: true, end: true, peopleNeeded: true },
     orderBy: [{ date: 'asc' }, { start: 'asc' }],

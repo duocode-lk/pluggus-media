@@ -1,0 +1,20 @@
+.messages {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.messages > li {
+  display: grid;
+  gap: 10px;
+}
+.messages > li + li {
+  margin-top: 0;
+}
+.msgHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}

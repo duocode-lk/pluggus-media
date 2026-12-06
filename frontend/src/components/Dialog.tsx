@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import styles from './Dialog.module.css';
 
 /** Modal dialog on the native <dialog>: focus is trapped, Escape closes, focus returns on close. */
@@ -16,6 +16,7 @@ export function Dialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -26,14 +27,14 @@ export function Dialog({
     <dialog
       ref={ref}
       className={styles.dialog}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
     >
       <div className={`panel ${styles.panel}`}>
         <div className={styles.head}>
           <div>
-            <h3 id="dialog-title">{title}</h3>
+            <h3 id={titleId}>{title}</h3>
             {subtitle && (
               <p className="note" style={{ marginTop: 6 }}>
                 {subtitle}

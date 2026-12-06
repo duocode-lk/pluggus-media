@@ -1,27 +1,22 @@
-import type { JobDuration, WorkingDays } from '../generated/prisma/enums.js';
-import { type DateKey, daysBetween } from '../lib/dates.js';
+import { DURATIONS, type Duration, type WorkingDays } from './constants.js';
 
-export const DURATION_LABELS: Record<JobDuration, string> = {
-  ONE_DAY: 'One day',
-  FEW_DAYS: 'A few days',
-  ONE_WEEK: 'One week',
-  ONE_MONTH: 'One month',
-  ONGOING: 'Ongoing',
-};
+export const DURATION_LABELS = DURATIONS;
 
 export interface DurationInput {
-  startDate: DateKey | null;
-  endDate: DateKey | null;
+  startDate: string | null;
+  endDate: string | null;
   workingDays: WorkingDays;
-  customDates: DateKey[];
+  customDates: string[];
 }
+
+const dayNumber = (key: string) => Date.parse(`${key}T00:00:00Z`) / 86_400_000;
 
 /**
  * How long a job runs, from the calendar span of its dates (first to last day, inclusive):
  * 1 day → One day; 2–6 → A few days; 7–13 → One week; 14+ → One month; no end date → Ongoing.
  * CUSTOM jobs use their first and last chosen dates.
  */
-export function jobDuration(job: DurationInput): JobDuration {
+export function jobDuration(job: DurationInput): Duration {
   let first = job.startDate;
   let last = job.endDate;
   if (job.workingDays === 'CUSTOM' && job.customDates.length > 0) {
@@ -30,7 +25,7 @@ export function jobDuration(job: DurationInput): JobDuration {
     last = sorted.at(-1) ?? null;
   }
   if (!first || !last) return 'ONGOING';
-  const days = daysBetween(first, last) + 1;
+  const days = dayNumber(last) - dayNumber(first) + 1;
   if (days <= 1) return 'ONE_DAY';
   if (days <= 6) return 'FEW_DAYS';
   if (days <= 13) return 'ONE_WEEK';

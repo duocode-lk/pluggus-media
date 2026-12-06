@@ -2,7 +2,7 @@ import type { Job } from '../generated/prisma/client.js';
 import { HttpError } from '../lib/errors.js';
 import { type DateKey, fromDateKey, toDateKey, todayKey } from '../lib/dates.js';
 import type { Db } from './db-types.js';
-import { type DurationInput, jobDuration } from './duration.js';
+import { type DurationInput, jobDuration } from '../shared/duration.js';
 import { type ShiftPlanJob, type ShiftSyncPlan, planShiftSync, shortDate } from './shifts.js';
 
 type JobDates = Pick<

@@ -19,7 +19,7 @@ You need Node.js 24 (see `.nvmrc`), Docker Desktop and Git.
 5. Start the API: `npm run dev` → http://localhost:4000/api/health
 6. In a second terminal: `cd frontend && cp .env.example .env && npm install`
 7. Start the website: `npm run dev` → http://localhost:5173 (the system status page is at `/status`)
-8. Staff dashboard: http://localhost:5173/admin. Sign in as `owner@`, `manager@`, `recruiter@` or `coordinator@demo.pluggus.lk` with your `SEED_PASSWORD`
+8. Staff dashboard: http://localhost:5173/admin. Sign in as `owner@`, `manager@`, `recruiter@` or `coordinator@demo.pluggus.lk` with your `SEED_PASSWORD`. It has the overview, jobs, applications, candidates, companies, company requests and messages; each role sees only its screens
 
 ## Checks
 
@@ -44,6 +44,7 @@ GitHub Actions runs all of them on every push (`.github/workflows/ci.yml`).
 | `npm ci` fails with EPERM on `esbuild.exe` | A dev server is still running from that folder. Stop it (Ctrl+C) or use `npm install` instead |
 | "port already in use" on 4000 or 5173 | A dev server is already running in another terminal |
 | The dashboard keeps sending you back to sign in | Your session ended (8 hours, or 7 days with “keep me signed in”), you signed out on another device, or the database was re-seeded. Sign in again |
+| Sign-in says "Too many sign-in attempts" | A safety limit after repeated sign-ins from one address. Wait 15 minutes, or restart the API (`npm run dev`) to clear it locally |
 | Prisma reports drift or a missing column | `npx prisma migrate reset` (wipes the local database), then `npm run seed` |
 
 ## More

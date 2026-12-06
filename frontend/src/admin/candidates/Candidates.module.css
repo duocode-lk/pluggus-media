@@ -1,0 +1,35 @@
+.numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.numbers div {
+  display: grid;
+  gap: 2px;
+}
+.numbers span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.numbers b {
+  font: 700 26px/1.15 var(--font-head);
+  font-variant-numeric: tabular-nums;
+}
+.numbers small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.photo {
+  display: block;
+  margin-top: 12px;
+  max-width: 220px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.note {
+  display: grid !important;
+  gap: 4px;
+  justify-content: stretch !important;
+}
