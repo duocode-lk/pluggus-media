@@ -19,19 +19,21 @@ const schema = z.object({
   /** The API's own public address, used in links it hands out (Facebook posts). Optional locally. */
   PUBLIC_API_URL: z.url().optional(),
   SEED_PASSWORD: z.string().optional(),
-  /** Folder for CVs and photos when S3_BUCKET is empty (development). */
+  /** Folder for CVs and photos when no Blob store or bucket is set (development). */
   UPLOAD_DIR: z.string().default('uploads'),
+  /** Vercel Blob store for CVs and photos; Vercel adds it when a Blob store is connected. */
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default('auto'),
   S3_BUCKET: z.string().optional(),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
-  /** Most S3-compatible stores (Cloudflare R2, AWS) work without it; set true if one needs path-style URLs. */
+  /** Optional alternative to Blob: an S3-compatible bucket (Cloudflare R2, AWS). Path-style if true. */
   S3_FORCE_PATH_STYLE: bool,
   FACEBOOK_ENABLED: bool,
 });
 
-const REQUIRED_IN_PRODUCTION = [
+const S3_SETTINGS = [
   'S3_BUCKET',
   'S3_ENDPOINT',
   'S3_ACCESS_KEY_ID',
@@ -46,8 +48,12 @@ const production = schema.superRefine((e, ctx) => {
   if (e.NODE_ENV !== 'production') return;
   const problem = (path: string, message: string) =>
     ctx.addIssue({ code: 'custom', path: [path], message });
-  for (const key of REQUIRED_IN_PRODUCTION) {
-    if (!e[key]) problem(key, 'required in production (the Cloudflare R2 bucket settings)');
+  if (!e.BLOB_READ_WRITE_TOKEN) {
+    if (S3_SETTINGS.some((key) => e[key])) {
+      for (const key of S3_SETTINGS) if (!e[key]) problem(key, 'required for the S3 bucket');
+    } else {
+      problem('BLOB_READ_WRITE_TOKEN', 'required in production: connect a Vercel Blob store');
+    }
   }
   for (const key of ['CORS_ORIGIN', 'PUBLIC_SITE_URL', 'PUBLIC_API_URL'] as const) {
     const value = e[key];

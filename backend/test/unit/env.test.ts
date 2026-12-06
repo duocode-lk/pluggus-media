@@ -9,6 +9,9 @@ const live = {
   CORS_ORIGIN: 'https://pluggus-demo.vercel.app',
   PUBLIC_SITE_URL: 'https://pluggus-demo.vercel.app',
   PUBLIC_API_URL: 'https://pluggus-media-api.vercel.app',
+  BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_sample_token',
+};
+const s3 = {
   S3_ENDPOINT: 'https://0123456789abcdef.r2.cloudflarestorage.com',
   S3_BUCKET: 'pluggus-files-abc123',
   S3_ACCESS_KEY_ID: 'key',
@@ -16,16 +19,20 @@ const live = {
 };
 
 describe('environment settings', () => {
-  it('accepts a complete live setup, with virtual-hosted bucket addresses by default', () => {
-    const env = parseEnv(live);
-    expect(env.NODE_ENV).toBe('production');
-    expect(env.S3_FORCE_PATH_STYLE).toBe(false);
+  it('accepts a complete live setup with Vercel Blob, or with an S3 bucket instead', () => {
+    expect(parseEnv(live).NODE_ENV).toBe('production');
+    const { BLOB_READ_WRITE_TOKEN: _blob, ...noBlob } = live;
+    expect(parseEnv({ ...noBlob, ...s3 }).S3_FORCE_PATH_STYLE).toBe(false);
   });
 
-  it('refuses to start in production without the bucket, so files are never kept on a wiped disk', () => {
-    expect(() => parseEnv({ ...live, S3_BUCKET: '', S3_SECRET_ACCESS_KEY: undefined })).toThrow(
-      /S3_BUCKET: required in production[\s\S]*S3_SECRET_ACCESS_KEY: required/,
+  it('refuses to start in production without file storage, so files are never kept on a wiped disk', () => {
+    const { BLOB_READ_WRITE_TOKEN: _blob, ...noBlob } = live;
+    expect(() => parseEnv(noBlob)).toThrow(
+      /BLOB_READ_WRITE_TOKEN: required in production: connect a Vercel Blob store/,
     );
+    expect(() =>
+      parseEnv({ ...noBlob, ...s3, S3_BUCKET: '', S3_SECRET_ACCESS_KEY: undefined }),
+    ).toThrow(/S3_BUCKET: required for the S3 bucket[\s\S]*S3_SECRET_ACCESS_KEY: required/);
   });
 
   it('refuses localhost addresses and the example secret in production', () => {

@@ -5,7 +5,7 @@ A working demo of the Pluggus Media system: the public website and job board, a 
 | Folder | What it is | Deployed to |
 | --- | --- | --- |
 | `frontend/` | React 18 + TypeScript + Vite website and admin dashboard | Vercel |
-| `backend/` | Express + Prisma API (Node 24) | Vercel (as a Vercel Function), with Neon PostgreSQL and a Cloudflare R2 bucket |
+| `backend/` | Express + Prisma API (Node 24) | Vercel (as a Vercel Function), with Neon PostgreSQL and private Vercel Blob storage (all free plans) |
 | `docs/` | Plan, requirements, design prototype, deployment guide | — |
 
 ## Run it locally
@@ -62,5 +62,5 @@ GitHub Actions runs all of them on every push (`.github/workflows/ci.yml`).
 ## More
 
 - `docs/PLAN.md`: architecture, decisions and milestones
-- `docs/deploy.md`: deploying to Vercel, Neon and Cloudflare R2
+- `docs/deploy.md`: deploying to Vercel, Neon and Vercel Blob (free plans)
 - `CLAUDE.md`: rules for working on this codebase

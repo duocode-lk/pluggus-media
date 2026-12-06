@@ -7,13 +7,13 @@ Read these before starting any task:
 - `docs/requirements.md` — what to build, data model, API list, milestones and acceptance checks
 - `docs/design/design-notes.md` — colours, fonts, components
 - `docs/design/prototype.html` — the approved look of the public site (open it in a browser). Match it.
-- `docs/deploy.md` — how it is deployed (Vercel + Neon + Cloudflare R2)
+- `docs/deploy.md` — how it is deployed (Vercel + Neon + Vercel Blob)
 
 ## Stack (do not change without asking)
 - `frontend/` — React 18 + TypeScript + Vite, React Router 7 (`react-router` package, library mode), plain CSS modules or one global stylesheet ported from the prototype (no UI kit). Deployed to **Vercel** as a static single-page app.
 - `backend/` — Node 24 LTS, TypeScript, Express, Prisma ORM, PostgreSQL, zod for validation, JWT auth for staff, bcrypt for passwords. Deployed to **Vercel** as one Vercel Function (`backend/api/index.js` loads the compiled Express app; `backend/vercel.json`).
 - Database — PostgreSQL on **Neon** (pooled `DATABASE_URL` for the API, direct `DATABASE_URL_UNPOOLED` for migrations).
-- File uploads (CVs, photos) — S3-compatible storage (a **Cloudflare R2** bucket) via `@aws-sdk/client-s3`; local `./uploads` folder in development. Vercel rejects requests over 4.5 MB, so keep a form's files together under that.
+- File uploads (CVs, photos) — a private **Vercel Blob** store via `@vercel/blob`, served to staff through signed 60-second API links; local `./uploads` folder in development (an S3-compatible bucket also works). Vercel rejects requests over 4.5 MB, so keep a form's files together under that.
 - Package manager: npm. Each app has its own `package.json`; there is no shared workspace.
 
 ## Commands
@@ -21,7 +21,7 @@ Read these before starting any task:
 - Backend: `cd backend && npm run dev` (port 4000), `npm run build`, `npm start`, `npx prisma migrate dev`, `npm run seed`, `npm test`
 - Frontend: `cd frontend && npm run dev` (port 5173), `npm run build`, `npm run preview`, `npm test`
 - Both: `npm run lint`, `npm run typecheck`, `npm run format:check`
-- The frontend reads the API address from `VITE_API_URL`. The backend reads `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, and the `S3_*` variables (see `backend/.env.example`).
+- The frontend reads the API address from `VITE_API_URL`. The backend reads `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `BLOB_READ_WRITE_TOKEN` and optionally the `S3_*` variables (see `backend/.env.example`).
 
 ## Rules
 - Never commit `.env` files or secrets. Keep `.env.example` files up to date whenever a variable is added.

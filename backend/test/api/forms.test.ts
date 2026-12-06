@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { prisma } from '../../src/db.js';
 import { runSeed } from '../../src/seed/index.js';
-import { localStorage } from '../../src/storage/index.js';
+import { servedStorage } from '../../src/storage/index.js';
 
 const app = createApp();
 const UPLOADS = process.env.UPLOAD_DIR ?? '';
@@ -287,8 +287,8 @@ describe('private files', () => {
     const { photoKey } = await prisma.candidate.findUniqueOrThrow({
       where: { phone: '+94715550902' },
     });
-    if (!photoKey || !localStorage) throw new Error('expected a local photo');
-    const url = await localStorage.signedUrl(photoKey, 60);
+    if (!photoKey || !servedStorage) throw new Error('expected a local photo');
+    const url = await servedStorage.signedUrl(photoKey, 60);
 
     const ok = await request(app).get(url).expect(200);
     expect(ok.headers['content-type']).toBe('image/jpeg');
@@ -298,7 +298,7 @@ describe('private files', () => {
       .get(url.replace(/sig=.{4}/, 'sig=AAAA'))
       .expect(403);
     await request(app).get(`/api/files/${photoKey}`).expect(403);
-    const expired = await localStorage.signedUrl(photoKey, 60, Date.now() - 120_000);
+    const expired = servedStorage.links.url(photoKey, 60, Date.now() - 120_000);
     await request(app).get(expired).expect(403);
     await request(app)
       .get('/api/files/photo/..%2F..%2Fpackage.json?expires=9999999999&sig=x')

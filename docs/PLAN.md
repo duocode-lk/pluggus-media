@@ -76,7 +76,7 @@ Checked against npm today (6 Dec 2026). Pinned with `^` to these versions.
 | | jsonwebtoken / bcrypt | 9.0.x / 6.0.x | bcrypt cost 12 |
 | | multer | 2.5.x | memory storage, size limits |
 | | file-type | 22.3.x | magic-byte checks (needs Node 22+) |
-| | @aws-sdk/client-s3, s3-request-presigner | 3.11xx | Cloudflare R2 bucket (S3-compatible) |
+| | @aws-sdk/client-s3, s3-request-presigner | 3.11xx | optional S3-compatible bucket (production uses Vercel Blob) |
 | | pino / pino-http | 10.4.x / 11.0.x | |
 | | helmet / cors / express-rate-limit | 8.3.x / 2.8.x / 8.7.x | |
 | | date-fns + @date-fns/tz | 4.4.x / 1.5.x | Asia/Colombo dates |
@@ -132,7 +132,7 @@ Dates: timestamps stored in UTC; shift dates as plain `DATE`; "today" and all da
 1. **Staff auth: `Authorization: Bearer` header, not cookies.** The website and the API are separate Vercel projects on different `*.vercel.app` hosts (originally Railway's `*.up.railway.app`), so they are different sites, so a cookie set by the API is a third-party cookie, which Safari and Chrome increasingly block. Proxying the API through a Vercel rewrite would fix that, but Vercel's proxy limits request bodies, which would break 5 MB CV uploads. So: a signed JWT (8 hours; 7 days with "remember me") kept in `sessionStorage` (or `localStorage` with remember me), sent as a header. Expiry means re-login. `tokenVersion` revokes tokens on logout, password reset and deactivation. XSS risk is reduced by React's escaping, a strict Content-Security-Policy on the API, and no `dangerouslySetInnerHTML` except for the sanitised privacy text.
 2. **Permissions:** one map in `auth/permissions.ts` (e.g. `jobs.manage`, `applications.manage`, `attendance.mark`, `pay.approve`, `requests.read`, `requests.manage`, `reports.all`, `reports.ownJobs`, `staff.manage`, `activity.read`, `settings.manage`) mirroring the brief's table. `requirePermission()` on every admin route; the same map is copied to the frontend (CI checks they match) to hide menus and buttons. "Own jobs" for coordinator reports = jobs where `ownerId` is them.
 3. **Activity log:** a helper `withActivity(tx, staff, entity, id, action, before, after)` called inside the same transaction as each change.
-4. **Files:** multer memory → `file-type` magic-byte check → random key (`cv/<uuid>.pdf`) → `LocalStorage` (dev, `backend/uploads/`) or `S3Storage` (prod, when `S3_BUCKET` is set). Staff call `GET /api/admin/candidates/:id/files/:kind` and get a URL valid for 60 seconds: an S3 presigned URL in production, an HMAC-signed local URL in development.
+4. **Files:** multer memory → `file-type` magic-byte check → random key (`cv/<uuid>.pdf`) → `LocalStorage` (dev, `backend/uploads/`), `BlobStorage` (prod: private Vercel Blob, when `BLOB_READ_WRITE_TOKEN` is set) or `S3Storage` (optional, when `S3_BUCKET` is set). Staff call `GET /api/admin/candidates/:id/files/:kind` and get a URL valid for 60 seconds: an HMAC-signed `/api/files/…` link that the API checks before passing the file on (local folder and Blob), or an S3 presigned URL.
 5. **Shared code:** the `shared/` folder (constants, age and phone helpers, form schemas) is copied into both apps; `npm run check:shared` in CI fails if the copies differ.
 6. **Open Graph for job pages:** the site is a single-page app, so Facebook's crawler (which doesn't run JavaScript) can't see per-page tags. The "Share on Facebook" link uses `GET /api/share/jobs/:slug`, a tiny server-rendered page with the job's OG tags that redirects people to `/jobs/:slug`. Titles and meta descriptions are also set client-side for every page.
 7. **Sitemap:** `GET /api/sitemap.xml` on the backend lists public routes and open jobs with the `PUBLIC_SITE_URL` host; `robots.txt` is generated at frontend build time and points to it (cross-host sitemaps referenced from robots.txt are allowed).
@@ -157,7 +157,7 @@ Each ends with: lint, type check, tests, both production builds, a short summary
 | 7 | Scheduling | Shift generation in the job form, schedule grid, assign screen with clash warnings and standby, WhatsApp offer text, attendance tab, today's roster (one-thumb at 390 px), supervisor link. **⏸ CHECKPOINT** |
 | 8 | Money and admin | Pay & billing tab, reports with CSV, staff management, activity log, settings |
 | 9 | Hardening | Accessibility pass, code splitting, image sizes, error boundaries, 4 Playwright smoke tests |
-| 10 | Deployment | Website and API on Vercel (API as a Vercel Function), Neon PostgreSQL, Cloudflare R2 for files; `docs/deploy.md`, launch checklist; guided deployment one step at a time. **⏸ CHECKPOINT** before each Vercel/Neon/Cloudflare step |
+| 10 | Deployment | Website and API on Vercel (API as a Vercel Function), Neon PostgreSQL, private Vercel Blob for files (all free plans); `docs/deploy.md`, launch checklist; guided deployment one step at a time. **⏸ CHECKPOINT** before each Vercel/Neon/Cloudflare step |
 
 ## 6. Seed data rules
 
@@ -173,7 +173,7 @@ Phones `+9477555xxxx` style (555 pattern), emails `@example.com`, companies "Sam
 2. **TypeScript 6 instead of 7.** TypeScript 7 is the newest, but ESLint's TypeScript plugin doesn't support it yet. I'll use 6.0 unless you object.
 3. **Docker Desktop running** when milestone 1 starts (Docker 29 is installed).
 4. **Real contact details** (WhatsApp number, phone, email, social links, privacy text) whenever you have them. Until then I'll use the prototype's placeholders, editable in Settings.
-5. Later, for milestone 10: GitHub, Vercel, Neon and Cloudflare (R2) accounts.
+5. Later, for milestone 10: GitHub and Vercel accounts (Neon and Blob are added from inside Vercel).
 
 ## 9. Differences between the brief and the existing docs (following the brief)
 
@@ -251,3 +251,4 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | Upload limits lowered to CV 3 MB and photo 1 MB (were 5 MB and 3 MB, as in requirements.md) | Vercel rejects requests over 4.5 MB, and an application sends both files in one request | Milestone 10 |
 | 2026-12-06 | Sign-in and public-form rate limits are counted in a `RateLimit` table in Postgres | On Vercel each function copy has its own memory, so in-memory counts would let someone try far more passwords | Milestone 10 |
 | 2026-12-06 | The live demo is seeded once from a computer against Neon's direct address | Neon accepts outside connections, so no extra tooling is needed; seeding again resets the sample shifts and attendance | Milestone 10 |
+| 2026-12-07 | CVs and photos go to a **private Vercel Blob** store instead of Cloudflare R2. The API serves them through its own signed 60-second `/api/files/…` links (as in development) and reads Blob without its cache. The S3 code stays as an option | The whole demo runs on free plans with no card: Cloudflare may ask for a payment method to turn on R2. On Vercel's Hobby plan, Blob stops at its limit instead of charging; files stay private; an erased CV can't be served from a cache | Milestone 10 |

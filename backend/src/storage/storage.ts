@@ -1,3 +1,5 @@
+import type { FileLinks } from './links.js';
+
 /**
  * Private file storage for CVs and photos. Files are never public: staff get a link that
  * expires after a minute (signedUrl). Keys look like "cv/<uuid>.pdf" or "photo/<uuid>.jpg".
@@ -5,8 +7,15 @@
 export interface FileStorage {
   put(key: string, body: Buffer, contentType: string): Promise<void>;
   delete(key: string): Promise<void>;
-  /** A link valid for `seconds`. Local storage returns a path under /api; S3 a full URL. */
+  /** A link valid for `seconds`: a path under /api (local folder, Vercel Blob) or an S3 URL. */
   signedUrl(key: string, seconds: number): Promise<string>;
+}
+
+/** Storage whose files the API serves itself, through a signed GET /api/files/... link. */
+export interface ServedStorage extends FileStorage {
+  /** The file's bytes, or null if there is no such file. */
+  read(key: string): Promise<Buffer | null>;
+  readonly links: FileLinks;
 }
 
 export const FILE_KEY =
