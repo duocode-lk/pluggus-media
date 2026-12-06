@@ -9,7 +9,7 @@ const json = (body: unknown, status = 200) =>
  * Unknown paths answer 404. Returns the mock so tests can inspect the calls.
  */
 export function mockApi(routes: Record<string, unknown | (() => Response)>) {
-  const fetch = vi.fn(async (input: RequestInfo | URL) => {
+  const fetch = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
     const url = new URL(String(input), 'http://test');
     const path = url.pathname.replace(/^\/api/, '');
     const hit = routes[path];

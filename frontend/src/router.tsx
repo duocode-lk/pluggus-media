@@ -28,4 +28,26 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '/status', element: <StatusPage /> },
+  // Staff dashboard, loaded only when visited so the public site stays small.
+  {
+    path: '/admin',
+    lazy: () => import('./admin/AdminRoot').then((m) => ({ Component: m.AdminRoot })),
+    children: [
+      {
+        path: 'login',
+        lazy: () => import('./admin/LoginPage').then((m) => ({ Component: m.LoginPage })),
+      },
+      {
+        lazy: () => import('./admin/AdminLayout').then((m) => ({ Component: m.AdminLayout })),
+        children: [
+          {
+            index: true,
+            lazy: () =>
+              import('./admin/overview/OverviewPage').then((m) => ({ Component: m.OverviewPage })),
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
 ]);

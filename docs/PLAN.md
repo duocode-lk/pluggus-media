@@ -1,6 +1,6 @@
 # Pluggus Media demo: implementation plan
 
-Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–4 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
+Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–5 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
 
 ---
 
@@ -212,3 +212,7 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | A new candidate from the apply form gets the job's district as a first guess | The apply form doesn't ask for a district but the field is required; staff correct it | Milestone 4 |
 | 2026-12-06 | Uploads are checked by their first bytes (file-type), stored under random keys and the detected extension; local files are served only through HMAC-signed links that expire (60 s for staff) | A renamed .exe can't pass as a CV; no guessable or public file URLs | Milestone 4 |
 | 2026-12-06 | Share page sets og:url to itself, not the website, and forwards people with a meta refresh; robots.txt is generated at build and points to the API sitemap | Facebook re-scrapes og:url, and the website (a SPA) has no per-job tags | Milestone 4 |
+| 2026-12-06 | Permission map lives in `shared/permissions.ts` (copied to the dashboard, CI-checked); a `settings.view` permission gives managers read-only settings; a unit test checks every cell of the brief's table | One source for the API checks and the menus | Milestone 5 |
+| 2026-12-06 | Signing out bumps `tokenVersion`, so it signs out every device; the API re-reads the staff user on each request, so switching an account off works at once | Simple, safe revocation without a token blacklist | Milestone 5 |
+| 2026-12-06 | Overview definitions: "new" = status NEW; new registrations = promoters created in the last 7 days; placements = confirmed or completed assignments, dated by response (or offer) time; attendance to approve = unapproved marks up to today; coverage counts running jobs (OPEN, CLOSED, FILLED) | The brief names the cards but not how to count them | Milestone 5 |
+| 2026-12-06 | Dashboard routes are lazy-loaded; Recharts loads only with the Overview | Keeps the public site's bundle unchanged | Milestone 5 |
