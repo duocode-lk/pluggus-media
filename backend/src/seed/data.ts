@@ -627,7 +627,8 @@ export const SETTINGS: Record<string, unknown> = {
     phone: '+94115550100',
     // Pluggus Media's real job-vacancy line, given by the owner (not a sample number).
     jobsPhone: '+94783379901',
-    whatsapp: '+94775550100',
+    // WhatsApp click-to-chat goes to the same real job-vacancy line.
+    whatsapp: '+94783379901',
     email: 'hello@example.com',
     officeHours: 'Mon – Sat, 9 am – 6 pm',
     address: 'Colombo, Sri Lanka',
