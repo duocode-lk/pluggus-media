@@ -32,7 +32,7 @@ describe('JobDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Submit application' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Share on Facebook/ })).toHaveAttribute(
       'href',
-      expect.stringContaining(encodeURIComponent(`/jobs/${job.slug}`)),
+      expect.stringContaining(encodeURIComponent(`/api/share/jobs/${job.slug}`)),
     );
     expect(await screen.findByRole('link', { name: /Ask on WhatsApp/ })).toHaveAttribute(
       'href',

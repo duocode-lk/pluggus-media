@@ -14,6 +14,8 @@ const schema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   PUBLIC_SITE_URL: z.url().default('http://localhost:5173'),
   SEED_PASSWORD: z.string().optional(),
+  /** Folder for CVs and photos when S3_BUCKET is empty (development). */
+  UPLOAD_DIR: z.string().default('uploads'),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default('auto'),
   S3_BUCKET: z.string().optional(),

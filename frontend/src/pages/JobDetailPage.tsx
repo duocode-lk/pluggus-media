@@ -11,6 +11,7 @@ import {
   typeLabel,
   whenLabel,
 } from '../lib/format';
+import { API_URL } from '../lib/api';
 import { useJob, useSettings } from '../lib/queries';
 import { useSeo } from '../lib/seo';
 import { jobEnquiry, waLink } from '../lib/whatsapp';
@@ -77,7 +78,8 @@ export function JobDetailPage() {
       ? ([['calendar', 'Apply by', longDate(job.closingDate)]] as [IconName, string, string][])
       : []),
   ];
-  const pageUrl = `${window.location.origin}/jobs/${job.slug}`;
+  // The API's share page carries the job's preview tags for Facebook, then forwards to this page.
+  const shareUrl = `${API_URL}/api/share/jobs/${job.slug}`;
   const whatsapp = settings?.contact.whatsapp;
   const jobsPhone = settings?.contact.jobsPhone;
 
@@ -139,7 +141,7 @@ export function JobDetailPage() {
               )}
               <a
                 className="btn"
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >

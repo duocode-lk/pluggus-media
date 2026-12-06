@@ -43,7 +43,7 @@ export function handleSubmitError<T extends FieldValues>(
       setError(field as Path<T>, { message });
     return 'Please check the highlighted fields.';
   }
-  if (err.status === 429 || (err.status >= 400 && err.status < 500 && err.status !== 404))
-    return err.message;
+  // A plain NOT_FOUND means the API route is missing (old deploy); other 4xx messages are for people.
+  if (err.status >= 400 && err.status < 500 && err.code !== 'NOT_FOUND') return err.message;
   return UNAVAILABLE;
 }

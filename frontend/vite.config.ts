@@ -1,9 +1,35 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-export default defineConfig({
-  plugins: [react()],
+/** robots.txt, pointing crawlers at the sitemap the API builds from the live job list. */
+function robots(apiUrl: string): Plugin {
+  const sitemap = `${apiUrl.replace(/\/$/, '')}/api/sitemap.xml`;
+  return {
+    name: 'pluggus-robots',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: [
+          'User-agent: *',
+          'Allow: /',
+          'Disallow: /admin',
+          '',
+          `Sitemap: ${sitemap}`,
+          '',
+        ].join('\n'),
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    robots(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || 'http://localhost:4000'),
+  ],
   server: { port: 5173, strictPort: true },
   preview: { port: 4173 },
   test: {
@@ -13,4 +39,4 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
-});
+}));

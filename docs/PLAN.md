@@ -1,6 +1,6 @@
 # Pluggus Media demo: implementation plan
 
-Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–2 done; milestone 3 built, waiting for the look review. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
+Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–4 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
 
 ---
 
@@ -207,3 +207,8 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | Privacy notice is plain text with `## ` headings, rendered as React elements | Staff edit it in Settings; no HTML means nothing typed there can inject markup | Milestone 3 |
 | 2026-12-06 | Job-page Facebook share links to the job page until `/api/share/jobs/:slug` exists | Facebook needs server-rendered Open Graph tags; the share page comes in milestone 4 | Milestone 3 |
 | 2026-12-06 | Job-vacancy line 078 337 9901 stored as `contact.jobsPhone` and `contact.whatsapp` in Settings; shown on the job board, job pages and Contact, and used by every WhatsApp button | Owner request; a real number, so it is the one exception to the 555 sample-number rule. Re-seeding fills in new setting fields without overwriting edits | Owner |
+| 2026-12-06 | Public forms match people by phone (+94 form). A repeat applicant or registrant updates the same candidate: empty fields are filled, the newest CV/photo replaces the old one (old file deleted), promoter details are replaced on re-registration, the name is left for staff to correct | One person, one candidate, without letting a public form overwrite what staff have checked | Milestone 4 |
+| 2026-12-06 | Re-applying to the same job updates the earlier application (200, `alreadyApplied`); closed or filled jobs answer 409 JOB_CLOSED, drafts and unknown jobs 404 JOB_NOT_FOUND | The unique (candidate, job) rule; clear messages on the form | Milestone 4 |
+| 2026-12-06 | A new candidate from the apply form gets the job's district as a first guess | The apply form doesn't ask for a district but the field is required; staff correct it | Milestone 4 |
+| 2026-12-06 | Uploads are checked by their first bytes (file-type), stored under random keys and the detected extension; local files are served only through HMAC-signed links that expire (60 s for staff) | A renamed .exe can't pass as a CV; no guessable or public file URLs | Milestone 4 |
+| 2026-12-06 | Share page sets og:url to itself, not the website, and forwards people with a meta refresh; robots.txt is generated at build and points to the API sitemap | Facebook re-scrapes og:url, and the website (a SPA) has no per-job tags | Milestone 4 |

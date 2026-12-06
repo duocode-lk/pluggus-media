@@ -1,4 +1,6 @@
 import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -17,6 +19,7 @@ export default defineConfig({
       CORS_ORIGIN: 'http://localhost:5173',
       PUBLIC_SITE_URL: 'http://localhost:5173',
       S3_BUCKET: '',
+      UPLOAD_DIR: join(tmpdir(), 'pluggus-test-uploads'),
       FACEBOOK_ENABLED: 'false',
     },
   },
