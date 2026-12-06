@@ -52,7 +52,7 @@ export function LoginPage() {
   return (
     <main className={styles.page} id="main">
       <div className={styles.card}>
-        <img className={styles.logo} src="/logo.png" alt="Pluggus Media" width={132} height={60} />
+        <img className={styles.logo} src="/logo.webp" alt="Pluggus Media" width={132} height={60} />
         <h1>Staff sign in</h1>
         <p className={styles.sub}>For the Pluggus Media team.</p>
         <form onSubmit={onSubmit} noValidate className={styles.form}>

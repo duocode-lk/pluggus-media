@@ -63,7 +63,7 @@ export function SupervisorPage() {
 
   return (
     <main className={styles.page}>
-      <img className={styles.logo} src="/logo.png" alt="Pluggus Media" width={88} height={40} />
+      <img className={styles.logo} src="/logo.webp" alt="Pluggus Media" width={88} height={40} />
       {day.isPending ? (
         <p role="status">Loading…</p>
       ) : day.error ? (

@@ -115,12 +115,12 @@ a {
   box-shadow: none;
 }
 .btn.pri {
-  background: var(--orange);
-  border-color: var(--orange);
+  background: var(--orange-fill);
+  border-color: var(--orange-fill);
   color: #fff;
 }
 .btn.pri:hover:not(:disabled) {
-  background: #e05a10;
+  background: #a83f07;
 }
 .btn.dark {
   background: var(--navy);
@@ -363,7 +363,7 @@ fieldset {
   color: var(--mut);
 }
 .wa {
-  color: light-dark(#128c4a, #5fe29a) !important;
+  color: light-dark(#0e7a40, #5fe29a) !important;
 }
 
 /* Logo pill (header and footer) */
@@ -408,4 +408,14 @@ main:focus {
   .two {
     grid-template-columns: 1fr;
   }
+}
+
+/* Placeholder while a form's code loads (see forms/lazy.tsx). */
+.form-loading {
+  display: grid;
+  place-items: center;
+  color: var(--mut);
+  font-size: 14px;
+  border-radius: 18px;
+  background: var(--soft);
 }

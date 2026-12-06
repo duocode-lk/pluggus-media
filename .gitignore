@@ -10,6 +10,7 @@ backend/uploads/*
 backend/src/generated/
 frontend/test-results/
 frontend/playwright-report/
+frontend/dist-e2e/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json

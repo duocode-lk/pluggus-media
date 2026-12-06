@@ -11,7 +11,9 @@
   --navy: #161b5e;
   --blue: #1f5fbf;
   --orange: #f26b1f;
-  --orange-ink: light-dark(#c2490a, #ff9a5c);
+  /* Brand orange is for shapes and accents; text on it needs --orange-fill (4.8:1 with white). */
+  --orange-fill: #c44c0b;
+  --orange-ink: light-dark(#b84508, #ff9a5c);
   --peach: light-dark(#fff1e6, #2d1c18);
   --ice: light-dark(#eaf2fd, #132257);
   --sh: 0 1px 2px #0f13360d, 0 8px 24px -12px #0f133633;

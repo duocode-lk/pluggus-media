@@ -17,7 +17,7 @@ export function Footer() {
               style={{ display: 'inline-block' }}
               aria-label="Pluggus Media home"
             >
-              <img src="/logo.png" alt="Pluggus Media" width={106} height={48} loading="lazy" />
+              <img src="/logo.webp" alt="Pluggus Media" width={106} height={48} loading="lazy" />
             </Link>
             <p className={styles.about}>
               Recruitment, promotional staffing, events and advertising across Sri Lanka.

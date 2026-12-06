@@ -1,5 +1,5 @@
 import { Heading } from '../components/Heading';
-import { CompanyRequestForm } from '../forms/CompanyRequestForm';
+import { CompanyRequestForm } from '../forms/lazy';
 import type { ServiceNeed } from '../shared/constants';
 import styles from './CompaniesSection.module.css';
 

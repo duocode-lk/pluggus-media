@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Dialog } from '../components/Dialog';
-import { ApplyForm } from '../forms/ApplyForm';
+import { ApplyForm } from '../forms/lazy';
 import { durationLabel, payLabel } from '../lib/format';
 import type { PublicJob } from '../lib/types';
 

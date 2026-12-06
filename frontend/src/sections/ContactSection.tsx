@@ -1,5 +1,5 @@
 import { Heading } from '../components/Heading';
-import { MessageForm } from '../forms/MessageForm';
+import { MessageForm } from '../forms/lazy';
 import { formatPhone } from '../lib/format';
 import { useSettings } from '../lib/queries';
 import { waLink } from '../lib/whatsapp';

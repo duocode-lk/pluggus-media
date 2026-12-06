@@ -28,12 +28,7 @@ export function RosterPage() {
       >
         {date && (
           <>
-            <button
-              className="btn"
-              type="button"
-              onClick={() => go(addDays(date, -1))}
-              aria-label="Previous day"
-            >
+            <button className="btn" type="button" onClick={() => go(addDays(date, -1))}>
               ← Day before
             </button>
             {asked && asked !== query.data?.today && (
@@ -41,12 +36,7 @@ export function RosterPage() {
                 Today
               </button>
             )}
-            <button
-              className="btn"
-              type="button"
-              onClick={() => go(addDays(date, 1))}
-              aria-label="Next day"
-            >
+            <button className="btn" type="button" onClick={() => go(addDays(date, 1))}>
               Day after →
             </button>
           </>

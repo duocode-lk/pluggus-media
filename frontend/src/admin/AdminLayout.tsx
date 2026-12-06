@@ -66,7 +66,7 @@ export function AdminLayout() {
       </a>
       <aside className={styles.side}>
         <Link to="/admin" className={styles.logo} aria-label="Pluggus Media dashboard">
-          <img src="/logo.png" alt="" width={106} height={48} />
+          <img src="/logo.webp" alt="" width={106} height={48} />
         </Link>
         <nav aria-label="Dashboard" className={styles.nav}>
           {links(styles.navLink)}
@@ -76,17 +76,14 @@ export function AdminLayout() {
             <Icon name="arrow" size={20} />
             <span>View website</span>
           </a>
-          <NavLink
-            to="/admin/account"
-            className={styles.me}
-            aria-label={`Your account: ${user.name}`}
-          >
+          <NavLink to="/admin/account" className={styles.me}>
             <span className={styles.avatar} aria-hidden="true">
               {user.name.charAt(0)}
             </span>
             <span className={styles.who}>
               <b>{user.name}</b>
               <small>{ROLES[user.role]}</small>
+              <span className="visually-hidden">, your account</span>
             </span>
           </NavLink>
           <button className={styles.navLink} type="button" onClick={() => void auth.logout()}>
@@ -99,7 +96,7 @@ export function AdminLayout() {
       <div className={styles.body}>
         <header className={styles.top}>
           <Link to="/admin" className={styles.topLogo} aria-label="Pluggus Media dashboard">
-            <img src="/logo.png" alt="" width={88} height={40} />
+            <img src="/logo.webp" alt="" width={88} height={40} />
           </Link>
           <div className={styles.topTools}>
             <ThemeToggle />

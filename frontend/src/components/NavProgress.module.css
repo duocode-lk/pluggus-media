@@ -1,0 +1,23 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 100;
+  background: linear-gradient(90deg, var(--orange), var(--blue));
+  transform-origin: left;
+  animation: grow 1.2s ease-out forwards;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+    transform: scaleX(0.6);
+  }
+}

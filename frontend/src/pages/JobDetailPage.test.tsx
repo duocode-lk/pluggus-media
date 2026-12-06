@@ -29,7 +29,7 @@ describe('JobDetailPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Sampling Promoter' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Wear the brand T-shirt.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Submit application' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Submit application' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Share on Facebook/ })).toHaveAttribute(
       'href',
       expect.stringContaining(encodeURIComponent(`/api/share/jobs/${job.slug}`)),

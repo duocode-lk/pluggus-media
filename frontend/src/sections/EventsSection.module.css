@@ -32,7 +32,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--orange-fill);
   display: grid;
   place-items: center;
   font: 700 17px var(--font-head);

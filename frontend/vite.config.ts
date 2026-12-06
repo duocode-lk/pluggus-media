@@ -16,6 +16,7 @@ function robots(apiUrl: string): Plugin {
           'User-agent: *',
           'Allow: /',
           'Disallow: /admin',
+          'Disallow: /supervisor/',
           '',
           `Sitemap: ${sitemap}`,
           '',

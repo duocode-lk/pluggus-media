@@ -139,7 +139,8 @@ export function ReportsPage() {
             {r.rows.length === 0 ? (
               <p className="empty">Nothing in this period.</p>
             ) : (
-              <div className={styles.scroll}>
+              // Focusable so keyboard users can scroll a wide table on a phone.
+              <div className={styles.scroll} tabIndex={0} role="region" aria-label={r.title}>
                 <table className={styles.report}>
                   <thead>
                     <tr>

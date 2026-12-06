@@ -31,7 +31,12 @@ export function Header() {
     <header className={`${styles.top} ${open ? styles.open : ''}`}>
       <div className={`wrap ${styles.bar}`}>
         <Link className="logo" to="/" aria-label="Pluggus Media home">
-          <img src="/logo.png" alt="Pluggus Media, Total Media Solutions" width={106} height={48} />
+          <img
+            src="/logo.webp"
+            alt="Pluggus Media, Total Media Solutions"
+            width={106}
+            height={48}
+          />
         </Link>
         <nav id="main-nav" className={styles.nav} aria-label="Main">
           {NAV.map((item) => (

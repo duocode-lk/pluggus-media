@@ -39,17 +39,19 @@ export function HowItWorks() {
           </button>
         ))}
       </div>
-      <ol className={styles.steps} id="how-panel" role="tabpanel" aria-labelledby={`tab-${active}`}>
-        {HOW_IT_WORKS[active].steps.map(([title, text], i) => (
-          <li key={title}>
-            <span className={styles.n}>{i + 1}</span>
-            <div>
-              <b>{title}</b>
-              <p>{text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div id="how-panel" role="tabpanel" aria-labelledby={`tab-${active}`}>
+        <ol className={styles.steps}>
+          {HOW_IT_WORKS[active].steps.map(([title, text], i) => (
+            <li key={title}>
+              <span className={styles.n}>{i + 1}</span>
+              <div>
+                <b>{title}</b>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }

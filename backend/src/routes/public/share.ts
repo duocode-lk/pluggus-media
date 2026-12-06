@@ -90,7 +90,7 @@ shareRouter.get('/share/jobs/:slug', async (req, res) => {
 <meta property="og:title" content="${html(title)}">
 <meta property="og:description" content="${html(description)}">
 <meta property="og:url" content="${html(self)}">
-<meta property="og:image" content="${html(`${site}/og-image.png`)}">
+<meta property="og:image" content="${html(`${site}/og-image.jpg`)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${html(target)}">
 <meta http-equiv="refresh" content="0;url=${html(target)}">

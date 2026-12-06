@@ -1,6 +1,6 @@
 import { Heading } from '../components/Heading';
 import { Icon, type IconName } from '../components/Icon';
-import { JoinForm } from '../forms/JoinForm';
+import { JoinForm } from '../forms/lazy';
 import styles from './JoinSection.module.css';
 
 const PERKS: [IconName, string, string][] = [

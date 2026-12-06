@@ -43,6 +43,8 @@ Run these in `backend/` or `frontend/`:
 | `npm test` | Vitest (the backend's API tests use the `pluggus_test` database, created automatically by Docker) |
 | `npm run build` | Production build |
 
+Smoke tests: `npm run e2e` in `frontend/` runs four journeys in a real browser against the real API, with an accessibility check on every page they visit. See `frontend/e2e/README.md` (first time: `npx playwright install chromium`).
+
 GitHub Actions runs all of them on every push (`.github/workflows/ci.yml`).
 
 ## Troubleshooting

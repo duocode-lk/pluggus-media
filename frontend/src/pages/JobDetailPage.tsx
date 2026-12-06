@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
-import { ApplyForm } from '../forms/ApplyForm';
+import { ApplyForm } from '../forms/lazy';
 import { JobGrid } from '../jobs/JobGrid';
 import {
   durationLabel,

@@ -38,7 +38,7 @@ pluggus-media/
 │  └─ test/  unit/*.test.ts  api/*.test.ts  helpers (test db reset, login as role)
 └─ frontend/
    ├─ package.json  tsconfig.json  vite.config.ts  eslint.config.js  vercel.json  .env.example
-   ├─ public/  logo.webp  logo.png  favicon  (robots.txt generated at build from VITE_API_URL)
+   ├─ public/  logo.webp  icon-32.png  icon-192.png  og-image.jpg  (robots.txt generated at build from VITE_API_URL)
    ├─ src/
    │  ├─ main.tsx  App.tsx  router.tsx (lazy routes: public chunk, admin chunk)
    │  ├─ styles/  tokens.css (prototype variables, light/dark)  global.css (ported base styles)
@@ -235,3 +235,7 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | Default pay rates in Settings fill in new jobs; the client rate adds the markup, rounded to LKR 50 | One place to change the usual rates | Milestone 8 |
 | 2026-12-06 | Candidate files open through a 60-second signed link, and every view, export and erase is in the activity log | Files stay private | Milestone 6 |
 | 2026-12-06 | "Create draft job" from a company request makes the company and contact if new and fills pay from Settings; advertising requests can't become jobs | Requests are the main way client work arrives | Milestone 6 |
+| 2026-12-06 | Brand orange `#f26b1f` stays for shapes and accents; white text sits on a deeper `#c44c0b`, and orange text is `#b84508` in light mode. The WhatsApp green text is `#0e7a40` | White on the brand orange is 3:1; WCAG AA needs 4.5:1 for normal text | Milestone 9 |
+| 2026-12-06 | Public pages other than the home page, every admin screen and the form code (zod, React Hook Form) load on demand. A failed or crashed page shows an error screen inside the site's layout; after a new release, a page whose file is gone reloads the site once | A visitor's first download went from 149 KB to 102 KB (gzipped); a stale tab recovers by itself | Milestone 9 |
+| 2026-12-06 | Logo as WebP, icons as 32 and 192 px PNGs, share image as a 1200×630 JPEG | The old PNGs were large for what they show | Milestone 9 |
+| 2026-12-06 | Four Playwright smoke tests run against the real API and the test database, with axe checking each page they visit for WCAG 2.1 AA; they run in CI | Catches broken journeys and accessibility regressions before deployment | Milestone 9 |

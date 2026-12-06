@@ -16,7 +16,7 @@ export function StatusPage() {
   return (
     <main className={`band ${styles.page}`}>
       <div className="wrap">
-        <img className={styles.logo} src="/logo.png" alt="Pluggus Media" width={106} height={48} />
+        <img className={styles.logo} src="/logo.webp" alt="Pluggus Media" width={106} height={48} />
         <h1 className={styles.title}>System status</h1>
         <p className="lede">
           Checks that the website can reach the API, and the API can reach its database.

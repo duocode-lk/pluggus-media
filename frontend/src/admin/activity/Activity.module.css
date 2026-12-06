@@ -25,7 +25,7 @@
 }
 .details summary {
   cursor: pointer;
-  color: var(--blue);
+  color: light-dark(var(--blue), #8fb6ff);
   font-weight: 600;
   min-height: 32px;
   display: flex;
