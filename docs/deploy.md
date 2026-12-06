@@ -51,9 +51,9 @@ You don't need this to deploy; it explains the files involved.
    - Name: `pluggus-media-files`
    - Access: **Private** (never Public: CVs hold personal details)
    - Region, if offered: **Singapore (sin1)**
-   - Environments: tick **Production** (and Preview if you ticked it for the database)
+   - Connect it to `pluggus-media-api` (the store's **Projects** tab → **Connect to Project**). Tick **Production** (and Preview if you ticked it for the database), and tick **Add a read-write token env var to this connection**
 
-   Vercel adds `BLOB_READ_WRITE_TOKEN` to the project. That's the only setting the API needs for files.
+   That last box makes Vercel add `BLOB_READ_WRITE_TOKEN` to the project, the only setting the API needs for files. Without it the API refuses to start and its log says so.
 6. Note the API's address: **Settings → Domains** shows `pluggus-media-api.vercel.app` (or a variant if that name was taken). This is the **API address**.
 
 ## Step 2. Vercel: the website project
