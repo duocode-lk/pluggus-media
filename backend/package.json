@@ -68,5 +68,9 @@
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true,
     "bcrypt": false
+  },
+  "overrides": {
+    "zod": "$zod",
+    "effect": "^3.22.6"
   }
 }
