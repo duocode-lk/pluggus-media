@@ -10,7 +10,7 @@ Read these before starting any task:
 - `docs/deploy.md` — how it is deployed (Vercel + Railway)
 
 ## Stack (do not change without asking)
-- `frontend/` — React 18 + TypeScript + Vite, React Router, plain CSS modules or one global stylesheet ported from the prototype (no UI kit). Deployed to **Vercel** as a static single-page app.
+- `frontend/` — React 18 + TypeScript + Vite, React Router 7 (`react-router` package, library mode), plain CSS modules or one global stylesheet ported from the prototype (no UI kit). Deployed to **Vercel** as a static single-page app.
 - `backend/` — Node 24 LTS, TypeScript, Express, Prisma ORM, PostgreSQL, zod for validation, JWT auth for staff, bcrypt for passwords. Deployed to **Railway**.
 - Database — PostgreSQL on **Railway**.
 - File uploads (CVs, photos) — S3-compatible storage (a Railway bucket) via `@aws-sdk/client-s3`; local `./uploads` folder in development.

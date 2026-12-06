@@ -61,7 +61,7 @@ Checked against npm today (6 Dec 2026). Pinned with `^` to these versions.
 | --- | --- | --- | --- |
 | Runtime | Node.js | **24 LTS** (see question 1) | `.nvmrc` + `engines` so Railway uses it |
 | Frontend | react, react-dom | 18.3.1 | as briefed (React 19 exists; not used) |
-| | react-router-dom | 6.30.x | as briefed (v7 exists; not used) |
+| | react-router | 7.18.x | switched from v6 (open advisories) on 6 Dec 2026; v8 needs React 19 |
 | | @tanstack/react-query | 5.108.x | |
 | | react-hook-form / @hookform/resolvers | 7.92.x / 7.0.x | |
 | | zod | 4.6.x | same version in both apps |
