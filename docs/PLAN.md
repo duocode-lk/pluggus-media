@@ -1,0 +1,175 @@
+# Pluggus Media demo: implementation plan
+
+Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestone 1 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
+
+---
+
+## 1. Folder structure
+
+```
+pluggus-media/
+├─ .github/workflows/ci.yml        lint, type check, unit + API tests (Postgres service), both builds
+├─ docker-compose.yml              Postgres 17 only (db service, host port 5433, creates `pluggus` + `pluggus_test`)
+├─ .gitignore  .nvmrc  .editorconfig  README.md  CLAUDE.md
+├─ docs/  PLAN.md  requirements.md  deploy.md  prompts.md  design/
+├─ backend/
+│  ├─ package.json  tsconfig.json  eslint.config.js  .prettierrc  vitest.config.ts
+│  ├─ prisma.config.ts             Prisma 7 config (schema path, seed command)
+│  ├─ .env.example
+│  ├─ prisma/  schema.prisma  migrations/  seed.ts  seed-data/*.ts
+│  ├─ uploads/                     dev-only private files (git-ignored)
+│  ├─ src/
+│  │  ├─ server.ts                 reads PORT, starts app
+│  │  ├─ app.ts                    express app: helmet, cors, pino-http, routers, error handler
+│  │  ├─ config/env.ts             zod-validated environment (fails fast on missing vars)
+│  │  ├─ db.ts                     Prisma client with @prisma/adapter-pg
+│  │  ├─ lib/                      errors, pagination, phone, money, dates (Asia/Colombo), slug, csv, logger
+│  │  ├─ shared/schemas.ts         zod schemas for public forms (identical copy in frontend, CI checks it)
+│  │  ├─ auth/                     jwt, password, requireAuth, permissions map, requirePermission
+│  │  ├─ storage/                  Storage interface → LocalStorage | S3Storage (chosen by env)
+│  │  ├─ services/                 pure business rules, unit tested:
+│  │  │    shifts.ts duration.ts clash.ts coverage.ts pay.ts billing.ts reliability.ts
+│  │  │    candidates.ts (dedupe, merge, anonymise) activity.ts facebook.ts (stub → real later)
+│  │  └─ routes/
+│  │       public/  jobs meta settings applications candidates service-requests messages sitemap health share
+│  │       supervisor.ts
+│  │       admin/   auth overview jobs shifts applications candidates assignments attendance roster
+│  │                pay companies requests messages reports staff activity settings facebook files
+│  └─ test/  unit/*.test.ts  api/*.test.ts  helpers (test db reset, login as role)
+└─ frontend/
+   ├─ package.json  tsconfig.json  vite.config.ts  eslint.config.js  vercel.json  .env.example
+   ├─ public/  logo.webp  logo.png  favicon  (robots.txt generated at build from VITE_API_URL)
+   ├─ src/
+   │  ├─ main.tsx  App.tsx  router.tsx (lazy routes: public chunk, admin chunk)
+   │  ├─ styles/  tokens.css (prototype variables, light/dark)  global.css (ported base styles)
+   │  ├─ lib/  api.ts (fetch wrapper, errors, auth header)  format.ts (LKR, dates)  seo.ts  whatsapp.ts
+   │  ├─ shared/schemas.ts         copy of backend/src/shared/schemas.ts
+   │  ├─ components/  Header Footer Compass JobCard JobFilters FileInput Checks Segmented Toast ...  (*.module.css)
+   │  ├─ pages/public/  Home About Services Jobs JobDetail Join Companies Events Contact Privacy NotFound
+   │  ├─ forms/  ApplyForm JoinForm CompanyRequestForm MessageForm
+   │  ├─ admin/  layout (Sidebar, BottomTabs), DataTable (stacks on phones), pages per screen, auth context
+   │  └─ supervisor/  SupervisorRoster (token page)
+   ├─ src/**/*.test.tsx            React Testing Library
+   └─ e2e/                         Playwright smoke tests (4)
+```
+
+## 2. Libraries and versions
+
+Checked against npm today (6 Dec 2026). Pinned with `^` to these versions.
+
+| Area | Package | Version | Note |
+| --- | --- | --- | --- |
+| Runtime | Node.js | **24 LTS** (see question 1) | `.nvmrc` + `engines` so Railway uses it |
+| Frontend | react, react-dom | 18.3.1 | as briefed (React 19 exists; not used) |
+| | react-router-dom | 6.30.x | as briefed (v7 exists; not used) |
+| | @tanstack/react-query | 5.108.x | |
+| | react-hook-form / @hookform/resolvers | 7.92.x / 7.0.x | |
+| | zod | 4.6.x | same version in both apps |
+| | vite / @vitejs/plugin-react | 8.4.x / 6.3.x | |
+| | recharts | 3.11.x | overview line chart only |
+| Backend | express | 5.3.x | async errors handled natively |
+| | prisma, @prisma/client, @prisma/adapter-pg | 7.10.1 (exact) | npm `latest` is an 8.0 release candidate; staying on stable 7 |
+| | jsonwebtoken / bcrypt | 9.0.x / 6.0.x | bcrypt cost 12 |
+| | multer | 2.5.x | memory storage, size limits |
+| | file-type | 22.3.x | magic-byte checks (needs Node 22+) |
+| | @aws-sdk/client-s3, s3-request-presigner | 3.11xx | Railway bucket |
+| | pino / pino-http | 10.4.x / 11.0.x | |
+| | helmet / cors / express-rate-limit | 8.3.x / 2.8.x / 8.7.x | |
+| | date-fns + @date-fns/tz | 4.4.x / 1.5.x | Asia/Colombo dates |
+| | tsx | 4.23.x | dev server and seed |
+| Both | typescript | **6.0.x** | TypeScript 7 is out, but typescript-eslint does not support it yet |
+| | eslint + typescript-eslint / prettier | 10.16.x + 8.74.x / 3.10.x | flat config, `strict: true` |
+| Tests | vitest / supertest | 5.1.x / 7.3.x | Vitest 5 needs Node 22+; fine on 24 |
+| | @testing-library/react (+ jsdom) | 16.3.x | |
+| | @playwright/test | 1.65.x | run locally; optional CI job |
+
+No UI kit, no date-picker library (the CUSTOM-dates calendar is a small own component).
+
+## 3. Database schema summary (Prisma, PostgreSQL)
+
+All models have `id` (cuid), `createdAt`, `updatedAt`; `deletedAt` on Candidate, Company, Job. Indexes on every foreign key and on filter fields (status, district, type, dates, phone).
+
+| Model | Key points beyond the brief's outline |
+| --- | --- |
+| StaffUser | role enum `OWNER \| MANAGER \| RECRUITER \| COORDINATOR`; `tokenVersion` int so logout-everywhere, password reset and deactivation invalidate tokens |
+| Candidate | `phone` unique (normalised `+94…`); enum arrays for availability and interests; `blacklistReason?`; `anonymisedAt?` for "delete my data" |
+| CandidateNote, Company, CompanyContact | as outlined; Company `kind` enum EMPLOYER/CLIENT/BOTH |
+| Job | **`slug` unique** (title + short id) for `/jobs/:slug`; `payRate` and `clientRate` as `Decimal(10,2)`; `customDates Date[]`; `shiftStart/shiftEnd` as `"HH:mm"` strings; `ownerId` = staff in charge |
+| Shift | `date @db.Date`, `start/end "HH:mm"`, unique(jobId, date) |
+| Application | status incl. INTERVIEW; `source` |
+| Assignment, AssignmentDay | `allDays`; `replacedById` self-relation; `rate` defaults to job pay rate |
+| Attendance | unique(assignmentId, shiftId); `supervisorConfirmedAt`, `approvedById/At` |
+| PayLine | one per assignment, recalculated when attendance is approved; status PENDING → APPROVED → PAID (+ `reference`, `paidAt`) |
+| ServiceRequest, Message | `consentAt` required; ServiceRequest can link to the draft Job created by "convert to job" (`jobId?`) |
+| SupervisorLink | stores only a SHA-256 hash of the token; `expiresAt` (default end of that day + 12 h) |
+| FacebookPost | `STUB_LOGGED \| POSTED \| FAILED` |
+| Setting | `key` unique, `value Json` |
+| ActivityLog | `before/after Json?`, `ip?`; indexes on (entity, entityId), staffUserId, createdAt |
+
+Dates: timestamps stored in UTC; shift dates as plain `DATE`; "today" and all day boundaries computed in Asia/Colombo (UTC+05:30, no daylight saving).
+
+**Business rules** live in `backend/src/services` as pure functions with unit tests: shift generation (all four working-day patterns, add/remove on change, 409 with locked dates), duration labels, clash detection (time overlap + availability), coverage FULL/SHORT/OVER, pay (four pay bases), client billing (NO_SHOW/ABSENT_NOTICE not billable, REPLACED counted once), reliability (≥ 3 marked shifts), phone normalisation and dedupe, age 18+.
+
+## 4. Key design decisions
+
+1. **Staff auth: `Authorization: Bearer` header, not cookies.** Vercel (`*.vercel.app`) and Railway (`*.up.railway.app`) are different sites, so a cookie set by the API is a third-party cookie, which Safari and Chrome increasingly block. Proxying the API through a Vercel rewrite would fix that, but Vercel's proxy limits request bodies, which would break 5 MB CV uploads. So: a signed JWT (8 hours; 7 days with "remember me") kept in `sessionStorage` (or `localStorage` with remember me), sent as a header. Expiry means re-login. `tokenVersion` revokes tokens on logout, password reset and deactivation. XSS risk is reduced by React's escaping, a strict Content-Security-Policy on the API, and no `dangerouslySetInnerHTML` except for the sanitised privacy text.
+2. **Permissions:** one map in `auth/permissions.ts` (e.g. `jobs.manage`, `applications.manage`, `attendance.mark`, `pay.approve`, `requests.read`, `requests.manage`, `reports.all`, `reports.ownJobs`, `staff.manage`, `activity.read`, `settings.manage`) mirroring the brief's table. `requirePermission()` on every admin route; the same map is copied to the frontend (CI checks they match) to hide menus and buttons. "Own jobs" for coordinator reports = jobs where `ownerId` is them.
+3. **Activity log:** a helper `withActivity(tx, staff, entity, id, action, before, after)` called inside the same transaction as each change.
+4. **Files:** multer memory → `file-type` magic-byte check → random key (`cv/<uuid>.pdf`) → `LocalStorage` (dev, `backend/uploads/`) or `S3Storage` (prod, when `S3_BUCKET` is set). Staff call `GET /api/admin/candidates/:id/files/:kind` and get a URL valid for 60 seconds: an S3 presigned URL in production, an HMAC-signed local URL in development.
+5. **Shared form schemas:** `shared/schemas.ts` is copied into both apps; `npm run check:shared` in CI fails if the copies differ.
+6. **Open Graph for job pages:** the site is a single-page app, so Facebook's crawler (which doesn't run JavaScript) can't see per-page tags. The "Share on Facebook" link uses `GET /api/share/jobs/:slug`, a tiny server-rendered page with the job's OG tags that redirects people to `/jobs/:slug`. Titles and meta descriptions are also set client-side for every page.
+7. **Sitemap:** `GET /api/sitemap.xml` on the backend lists public routes and open jobs with the `PUBLIC_SITE_URL` host; `robots.txt` is generated at frontend build time and points to it (cross-host sitemaps referenced from robots.txt are allowed).
+8. **Dark mode:** the prototype's `light-dark()` tokens and `data-theme` attribute, plus a theme toggle in the header (system / light / dark, saved in `localStorage`).
+9. **Routes vs. one page:** the home page keeps every section in one scroll with active-section highlighting, as in the prototype. The nav links go to the dedicated routes (`/about`, `/jobs`, …); on those routes the current route is highlighted instead.
+10. **Apply flow:** job cards' "Apply" opens the prototype's modal; `/jobs/:slug` shows the same form inline.
+11. **Tests and database:** API tests run against a separate database `pluggus_test` (reset with `prisma migrate reset --force` before the run); CI uses a Postgres service container.
+12. **Rate limiting:** `app.set('trust proxy', 1)` for Railway; tight limits on login (5/min/IP) and public forms (20/hour/IP), looser on public GETs.
+
+## 5. Milestones
+
+Each ends with: lint, type check, tests, both production builds, a short summary (what was built, URLs, logins, open items) and a commit.
+
+| # | Milestone | Main output |
+| --- | --- | --- |
+| 1 | Scaffold | Both apps, Docker Postgres, ESLint/Prettier/strict TS, `/api/health` (checks DB), frontend page calling it, CI workflow, README, `.env.example` files, `git init` |
+| 2 | Database + seed | Full schema + first migration; idempotent seed (4 staff, 8 companies, 15 jobs around today, 60 candidates in 8+ districts, assignments with attendance, 10 applications, 5 requests, 5 messages, settings); unit tests for all business rules |
+| 3 | Public website | All public routes ported from the prototype, theme toggle, job board on the API with filters in the URL; checked at 390/768/1024/1440 px, light and dark. **⏸ CHECKPOINT** |
+| 4 | Public forms + uploads | Four forms, dedupe by phone, age rule, consent, private files, sitemap, OG share page, API tests |
+| 5 | Auth + roles + shell + overview | Login, permission middleware, sidebar/bottom tabs, overview cards and chart, per-role API tests |
+| 6 | Core admin screens | Jobs (form, preview, publish/close/complete, duplicate, Facebook stub), applications, candidates (profile, notes, files, merge, export/delete-my-data), companies, requests (convert to job), messages |
+| 7 | Scheduling | Shift generation in the job form, schedule grid, assign screen with clash warnings and standby, WhatsApp offer text, attendance tab, today's roster (one-thumb at 390 px), supervisor link. **⏸ CHECKPOINT** |
+| 8 | Money and admin | Pay & billing tab, reports with CSV, staff management, activity log, settings |
+| 9 | Hardening | Accessibility pass, code splitting, image sizes, error boundaries, 4 Playwright smoke tests |
+| 10 | Deployment | `vercel.json`, Railway config, `docs/deploy.md` update, launch checklist; guided deployment one step at a time. **⏸ CHECKPOINT** before each Railway/Vercel step |
+
+## 6. Seed data rules
+
+Phones `+9477555xxxx` style (555 pattern), emails `@example.com`, companies "Sample … (Pvt) Ltd", no real photos. Idempotent: upserts keyed on email, phone, company name and job slug; generated child rows (shifts, assignments, attendance) are rebuilt for seeded jobs only. Job dates are relative to the day the seed runs, so there are always past, current and future shifts.
+
+## 7. Local development (target for README)
+
+`docker compose up -d db` → `cd backend && cp .env.example .env && npm i && npx prisma migrate dev && npm run seed && npm run dev` → `cd frontend && cp .env.example .env && npm i && npm run dev` → open http://localhost:5173 and http://localhost:5173/admin.
+
+## 8. What I need from you
+
+1. **Node version (decision).** The brief says Node 20, but Node 20 reached end of life in April 2026 and current releases of several required tools (file-type, Vitest 5, Prisma 8) need Node 22+. Your machine has Node 26. **I recommend Node 24 LTS** for Railway and CI (supported until April 2028). Alternative: Node 22 (supported until April 2027). Staying on 20 would mean older library versions and an unsupported runtime.
+2. **TypeScript 6 instead of 7.** TypeScript 7 is the newest, but ESLint's TypeScript plugin doesn't support it yet. I'll use 6.0 unless you object.
+3. **Docker Desktop running** when milestone 1 starts (Docker 29 is installed).
+4. **Real contact details** (WhatsApp number, phone, email, social links, privacy text) whenever you have them. Until then I'll use the prototype's placeholders, editable in Settings.
+5. Later, for milestone 10: GitHub, Railway and Vercel accounts.
+
+## 9. Differences between the brief and the existing docs (following the brief)
+
+| Topic | Existing docs | Brief (followed) |
+| --- | --- | --- |
+| Roles | OWNER, RECRUITER, COORDINATOR (`CLAUDE.md`, `requirements.md`) | adds **MANAGER** and the full permission table; I'll update `CLAUDE.md` |
+| Schema | smaller model | adds CandidateNote, PayLine, SupervisorLink, FacebookPost, Setting, soft delete, `clientRate`, approval fields, more statuses |
+| Job URL | `/jobs/:id` | `/jobs/:slug` (adds `Job.slug`) |
+| Seed size | 12 jobs, 40 candidates, 6 districts, 6/3/3 | 15 jobs, 60 candidates, 8+ districts, 10/5/5, plus a manager login |
+| Milestones | 0–8 | 1–10 |
+| Test widths | 390, 768, 1280 px | 390, 768, 1024, 1440 px |
+| Districts | prototype lists 16 (includes Negombo, a city) | the 25 official districts + Island-wide; prototype's Negombo job becomes Gampaha |
+| Join form | prototype asks age | brief asks date of birth (age 18+ computed) |
+| Node | "Node 20+" | "Node 20"; see question 1 |
+
+`docs/prompts.md` and `requirements.md` describe the older plan; I'll leave them as history and treat the brief plus this plan as the source of truth, unless you'd like them rewritten.

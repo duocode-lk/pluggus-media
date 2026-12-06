@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pluggus Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE premium, confident, warm: a recruitment and brand-services house that feels trusted
+   IDEA the compass from the logo: Pluggus points people and brands in the right direction
+   PICTURE a large orange compass dial in the navy hero, needle swaying, live job chips orbiting it
+   COLOUR deep navy #161b5e to logo blue #1f5fbf fields, orange #f26b1f accent, peach and ice-blue supports
+   TYPE Poppins 700/800 (close to the wordmark) for headings, DM Sans for text
+   LAYOUT navy hero with title, job search and compass; audience cards overlap its foot; bento services; phone stacks title, compass, search */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0e28);--soft:light-dark(#f4f6fc,#10153a);--card:light-dark(#ffffff,#141a45);--ink:light-dark(#0f1336,#eef1ff);--mut:light-dark(#555b7c,#a9b0d6);--line:light-dark(#e2e6f2,#262d60);--navy:#161b5e;--blue:#1f5fbf;--orange:#f26b1f;--orange-ink:light-dark(#c2490a,#ff9a5c);--peach:light-dark(#fff1e6,#2d1c18);--ice:light-dark(#eaf2fd,#132257);--sh:0 1px 2px #0f13360d,0 8px 24px -12px #0f133633}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,"DM Sans",sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0}.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(56px,8vw,112px) 0}
+.lede{font-size:18px;color:var(--mut);max-width:60ch;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15.5px "DM Sans",sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.pri:hover{background:#e05a10}
+.btn.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:#ffffff55}
+.btn.ghost:hover{background:#ffffff14}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.note{font-size:13.5px;color:var(--mut)}
+.sec-head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:40px}
+.sec-head .lede{margin-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:40;background:light-dark(#ffffffeb,#0a0e28eb);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:72px}
+.logo{display:block;flex:none;line-height:0;background:#fff;border-radius:12px;padding:4px 8px}
+.logo img{height:48px;width:auto}
+.nav{display:flex;gap:2px;margin-left:auto}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;padding:10px 12px;border-radius:999px;transition:background .15s,color .15s}
+.nav a:hover{background:var(--soft)}
+.nav a[aria-current=true]{color:var(--orange-ink);background:var(--peach)}
+.top .cta{min-height:44px;padding:0 18px}
+.menu{display:none;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
+@media(max-width:1020px){.menu{display:inline-flex}.top .cta{display:none}.nav{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;gap:2px;padding:10px max(4vw,16px) 18px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:var(--sh)}.top.open .nav{display:flex}.nav a{padding:13px 14px;font-size:16px}}
+</style>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#home"><img src="logo.png" alt="Pluggus Media, Total Media Solutions" width="106" height="48"></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#about">About</a><a href="#services">Services</a><a href="#jobs">Find jobs</a><a href="#join">Join our team</a><a href="#companies">For companies</a><a href="#events">Events</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="btn pri cta" href="#companies">Hire with us</a>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h16M3 11h16M3 16h16"/></svg></button>
+  </div>
+</header>
+
+<main id="site">
+<style>
+.hero{position:relative;background:radial-gradient(120% 90% at 85% 30%,#2a6fd6 0%,transparent 55%),linear-gradient(140deg,#121650 0%,#161b5e 45%,#1d3f9e 100%);color:#fff;padding:clamp(48px,7vw,96px) 0 150px;overflow:hidden}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:6px 14px 6px 8px;font-size:14px;color:#dfe6ff}
+.pill b{white-space:nowrap;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.hero h1{font-size:clamp(42px,6vw,74px);font-weight:800;margin-top:22px;max-width:12ch}
+.hero h1 span{display:block}
+.hero .lede{color:#cfd8ff;font-size:19px}
+.finder{margin-top:30px;background:#fff;border-radius:20px;padding:8px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;box-shadow:0 20px 50px -20px #00000080}
+.finder input,.finder select{border:0;background:#f4f6fc;border-radius:14px;min-height:52px;padding:0 14px;font:16px "DM Sans",sans-serif;color:#0f1336;width:100%}
+.finder .btn{min-height:52px;border-radius:14px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.quick button{background:transparent;border:1px solid #ffffff40;color:#e6ebff;border-radius:999px;padding:8px 14px;font:500 14px "DM Sans",sans-serif;cursor:pointer;min-height:40px}
+.quick button:hover{background:#ffffff14}
+.dial{position:relative;aspect-ratio:1;width:100%;max-width:520px;justify-self:center}
+.dial svg{width:100%;height:100%;display:block;filter:drop-shadow(0 30px 40px #05082a80)}
+.needle{transform-origin:260px 260px;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(22deg)}}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;background:#fffffff2;color:#0f1336;border-radius:16px;padding:10px 14px 10px 10px;box-shadow:0 14px 30px -12px #00000080;font-size:14px;line-height:1.3;max-width:240px;text-decoration:none}
+.chip i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--peach);color:var(--orange)}
+.chip b{display:block;font-weight:700}.chip span{color:#555b7c;font-size:13px}
+.chip.a{top:6%;left:-4%}.about h2{font-size:clamp(28px,3.4vw,40px)}.chip.b{top:44%;right:-6%}.chip.c{bottom:6%;left:4%}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr}.dial{max-width:420px;order:2}.hcopy{order:1}.chip.a{left:0}.chip.b{right:0}.hero{padding-bottom:130px}}
+@media(max-width:640px){.finder{grid-template-columns:1fr 1fr}.finder>:first-child{grid-column:1/-1}.finder .btn{grid-column:1/-1}.chip{font-size:13px;max-width:200px;padding:8px 12px 8px 8px}.chip i{width:30px;height:30px}.chip.b{top:40%}.chip.c{display:none}.pill{font-size:13px}}
+.aud{position:relative;margin-top:-96px;z-index:2}
+.aud .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ac{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--sh);text-decoration:none;color:var(--ink);transition:transform .18s,box-shadow .18s}
+.ac:hover{transform:translateY(-3px);box-shadow:0 2px 4px #0f13360f,0 24px 40px -18px #0f133659}
+.ac .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:6px}
+.ac p{color:var(--mut)}
+.ac .go{margin-top:auto;padding-top:8px;font-weight:700;color:var(--orange-ink)}
+@media(max-width:820px){.aud .row{grid-template-columns:1fr}}
+</style>
+<section class="hero" id="home">
+  <div class="wrap hgrid">
+    <div class="hcopy">
+      <span class="pill"><b>Sri Lanka</b> Recruitment · Promotions · Events · Advertising</span>
+      <h1><span>Opportunities.</span><span>People.</span><span>Connections.</span></h1>
+      <p class="lede">Total media solutions. We connect talented people with part-time and permanent work, and give brands the promoters, events and advertising they need to grow.</p>
+      <form class="finder" id="finder" role="search">
+        <input id="hq" aria-label="Search jobs" placeholder="Job title, brand or skill">
+        <select id="ht" aria-label="Job type"><option value="">Any type</option><option>Part-time</option><option>Permanent</option><option>Promotion</option><option>Event</option></select>
+        <select id="hl" aria-label="Location" class="dists"><option value="">Anywhere</option></select>
+        <button class="btn pri" type="submit">Find jobs</button>
+      </form>
+      <div class="quick" id="quick"><button type="button" data-t="Promotion">Promotion jobs</button><button type="button" data-q="weekend">Weekend work</button><button type="button" data-t="Event">Event staff</button><button type="button" data-t="Permanent">Permanent roles</button></div>
+    </div>
+    <div class="dial" aria-hidden="true">
+      <svg viewBox="0 0 520 520">
+        <defs>
+          <radialGradient id="dg" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffab6e"/><stop offset=".55" stop-color="#f47a2a"/><stop offset="1" stop-color="#d4520c"/></radialGradient>
+          <radialGradient id="fg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffd2ae"/><stop offset="1" stop-color="#f7954f"/></radialGradient>
+        </defs>
+        <circle cx="260" cy="260" r="250" fill="#ffffff0d"/>
+        <circle cx="260" cy="260" r="226" fill="url(#dg)"/>
+        <circle cx="260" cy="260" r="226" fill="none" stroke="#ffffff55" stroke-width="2"/>
+        <circle cx="260" cy="260" r="178" fill="url(#fg)" stroke="#ffffffaa" stroke-width="3"/>
+        <g id="ticks" stroke="#fff" stroke-linecap="round"></g>
+        <g opacity=".95">
+          <path d="M260 92L281 239L260 260L239 239Z" fill="#fff"/><path d="M260 92L281 239L260 260Z" fill="#fde2cc"/>
+          <path d="M260 428L281 281L260 260L239 281Z" fill="#fff"/><path d="M260 428L239 281L260 260Z" fill="#fde2cc"/>
+          <path d="M92 260L239 239L260 260L239 281Z" fill="#fff"/><path d="M92 260L239 281L260 260Z" fill="#fde2cc"/>
+          <path d="M428 260L281 239L260 260L281 281Z" fill="#fff"/><path d="M428 260L281 281L260 260Z" fill="#fde2cc"/>
+          <g transform="rotate(45 260 260)" fill="#ffffffb0"><path d="M260 150L272 248L260 260L248 248Z"/><path d="M260 370L272 272L260 260L248 272Z"/><path d="M150 260L248 248L260 260L248 272Z"/><path d="M370 260L272 248L260 260L272 272Z"/></g>
+        </g>
+        <g class="needle"><path d="M260 128L274 260L260 272L246 260Z" fill="#161b5e"/><path d="M260 392L274 260L260 248L246 260Z" fill="#1f5fbf"/><path d="M260 128L260 272L246 260Z" fill="#2a3290"/></g>
+        <circle cx="260" cy="260" r="16" fill="#fff"/><circle cx="260" cy="260" r="7" fill="#f26b1f"/>
+      </svg>
+      <div id="chips"></div>
+    </div>
+  </div>
+</section>
+<div class="aud"><div class="wrap row">
+  <a class="ac" href="#jobs"><span class="ic" style="background:var(--peach);color:var(--orange)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><h3>Job seekers</h3><p>Part-time, promotional, event and permanent jobs. Apply in two minutes or message us on WhatsApp.</p><span class="go">Browse jobs →</span></a>
+  <a class="ac" href="#companies"><span class="ic" style="background:var(--ice);color:var(--blue)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg></span><h3>Employers</h3><p>Send your vacancies and receive a shortlist of screened candidates for temporary or permanent roles.</p><span class="go">Submit a vacancy →</span></a>
+  <a class="ac" href="#companies"><span class="ic" style="background:var(--peach);color:var(--orange)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10l12-5.5v15L4 14z"/><path d="M4 10v4M8 15l1.5 4.5"/></svg></span><h3>Brands and businesses</h3><p>Promotional campaigns, event management and advertising, planned and staffed by one team.</p><span class="go">Request a proposal →</span></a>
+</div></div>
+
+<style>
+.about .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.mission{margin-top:28px;border-left:3px solid var(--orange);padding:4px 0 4px 20px}
+.mission b{font-family:Poppins,sans-serif;display:block;font-size:18px;margin-bottom:6px}
+.how{background:var(--soft);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,32px)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;width:fit-content;max-width:100%}
+.tabs button{border:0;background:none;color:var(--mut);font:600 15px "DM Sans",sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.steps{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.steps .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--peach);color:var(--orange-ink);font:700 17px Poppins,sans-serif}
+.steps b{display:block;font-size:17px;margin-bottom:2px}.steps p{color:var(--mut);font-size:15.5px}
+@media(max-width:860px){.about .grid{grid-template-columns:1fr}}
+</style>
+<section class="band about" id="about"><div class="wrap grid">
+  <div>
+    <h2>The link between people who want work and companies that need them</h2>
+    <p class="lede">Pluggus Media finds job openings across many companies and shares them with our community through WhatsApp, Facebook and this website. When someone is interested, we connect them directly with the employer. For brands, we supply promotional staff, run events and deliver advertising and marketing.</p>
+    <div class="mission"><b>Our mission</b><p>To connect talented people with real opportunities and help businesses grow, by being the fastest and most dependable link between them.</p></div>
+  </div>
+  <div class="how">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" aria-selected="true" data-k="seekers">Job seekers</button><button role="tab" aria-selected="false" data-k="employers">Employers</button><button role="tab" aria-selected="false" data-k="brands">Brands</button>
+    </div>
+    <ol class="steps" id="steps" aria-live="polite"></ol>
+  </div>
+</div></section>
+
+<style>
+.svc{background:var(--soft)}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(240px,auto);gap:16px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:10px;transition:transform .18s,box-shadow .18s}
+.s:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.s .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--ice);color:var(--blue);margin-bottom:6px}
+.s.o .ic{background:var(--peach);color:var(--orange)}
+.s p{color:var(--mut);font-size:15.5px}
+.s a{margin-top:auto;font-weight:700;color:var(--orange-ink);text-decoration:none}
+.s a:hover{text-decoration:underline}
+.s.big{grid-column:span 2;grid-row:span 2;background:linear-gradient(150deg,#161b5e,#1f4bb0);color:#fff;border:0;padding:34px}
+.s.big h3{font-size:clamp(26px,3vw,34px)}
+.s.big p{color:#d3dbff;font-size:17px}
+.s.big .ic{background:#ffffff1a;color:#fff}
+.s.big ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.s.big li{display:flex;gap:10px;align-items:baseline;color:#eef1ff}
+.s.big li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--orange);transform:translateY(-1px)}
+.s.big .btn{margin-top:auto;align-self:flex-start}
+@media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.s.big{grid-row:auto}}
+@media(max-width:600px){.bento{grid-template-columns:1fr}.s.big{grid-column:auto}}
+</style>
+<section class="band svc" id="services"><div class="wrap">
+  <div class="sec-head"><div><h2>Five services, one dependable team</h2><p class="lede">Use one, or combine them for a complete campaign from staffing to advertising.</p></div><a class="btn dark" href="#companies">Talk to us</a></div>
+  <div class="bento">
+    <article class="s big"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><h3>Part-time job recruitment</h3><p>We collect part-time openings from companies across Sri Lanka and share them through our WhatsApp groups, Facebook Page and job board. Interested people apply, we screen them and place them in suitable roles.</p><ul><li>One-day shifts to month-long assignments</li><li>Screened candidates, briefed before day one</li><li>Attendance tracked for every shift</li></ul><a class="btn pri" href="#jobs">Browse part-time jobs</a></article>
+    <article class="s"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/></svg></span><h3>Permanent recruitment</h3><p>Sourcing, shortlisting and introducing candidates who fit the role and the team.</p><a href="#companies">Submit a vacancy →</a></article>
+    <article class="s o"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10l12-5.5v15L4 14z"/><path d="M4 10v4"/></svg></span><h3>Promotional campaigns</h3><p>Energetic young promoters for sampling, in-store activations and brand roadshows.</p><a href="#join">Become a promoter →</a></article>
+    <article class="s o"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20h18l-3-9H6z"/><path d="M9 11l3-7 3 7"/></svg></span><h3>Event management</h3><p>Launches, exhibitions and corporate days, planned, staffed and run end to end.</p><a href="#events">See how we work →</a></article>
+    <article class="s"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><path d="M9 20.5h6M12 16.5v4"/></svg></span><h3>Advertising and marketing</h3><p>Social media, digital and on-ground campaigns that put your brand in front of people.</p><a href="#companies">Request a proposal →</a></article>
+  </div>
+</div></section>
+
+<style>
+.board{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.filters{position:sticky;top:96px;display:grid;gap:14px;background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:20px}
+.filters h3{font-size:17px}
+label,legend{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px;padding:0}
+input,select,textarea{font:16px "DM Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;width:100%;min-height:48px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px #1f5fbf26}
+textarea{min-height:104px;resize:vertical}
+.jl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.job:hover{transform:translateY(-2px);box-shadow:var(--sh);border-color:light-dark(#cfd6ea,#3a427a)}
+.jt{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tag{display:inline-flex;font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.t-Part-time{background:var(--ice);color:var(--blue)}.t-Permanent{background:light-dark(#e8f6ee,#13302a);color:light-dark(#1b7a45,#6fd39b)}.t-Promotion{background:var(--peach);color:var(--orange-ink)}.t-Event{background:light-dark(#f1ecff,#261d4d);color:light-dark(#5b3cc4,#b9a4ff)}
+.job h3{font-size:18.5px}
+.job .co{color:var(--mut);font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut)}
+.facts span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pay{font:700 19px Poppins,sans-serif;white-space:nowrap}
+.job .acts{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.job .btn{min-height:44px;font-size:15px;padding:0 16px;flex:1}
+.wa{color:light-dark(#128c4a,#5fe29a)!important}
+.empty{grid-column:1/-1;padding:48px 24px;text-align:center;border:1.5px dashed var(--line);border-radius:22px;color:var(--mut)}
+.count{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:14px;font-weight:600}
+@media(max-width:900px){.board{grid-template-columns:1fr}.filters{position:static;grid-template-columns:1fr 1fr}.filters h3,.filters .full{grid-column:1/-1}}
+@media(max-width:480px){.filters{grid-template-columns:1fr}}
+</style>
+<section class="band" id="jobs"><div class="wrap">
+  <div class="sec-head"><div><h2>Find your next job</h2><p class="lede">Shifts from one day to one month, promotions, events and permanent roles. Apply here, or ask about any job on WhatsApp.</p></div></div>
+  <div class="board">
+    <aside class="filters" aria-label="Filter jobs">
+      <h3>Filter jobs</h3>
+      <div class="full"><label for="q">Keyword</label><input id="q" type="search" placeholder="Role, company or skill"></div>
+      <div><label for="ft">Job type</label><select id="ft"><option value="">All types</option><option>Part-time</option><option>Permanent</option><option>Promotion</option><option>Event</option></select></div>
+      <div><label for="fd">Duration</label><select id="fd"><option value="">Any length</option><option>One day</option><option>A few days</option><option>One week</option><option>One month</option><option>Ongoing</option></select></div>
+      <div class="full"><label for="fl">Location</label><select id="fl" class="dists"><option value="">All locations</option></select></div>
+      <button class="btn full" type="button" id="clear">Clear filters</button>
+    </aside>
+    <div>
+      <div class="count"><span id="count"></span><span class="note">Sample listings showing how the board works</span></div>
+      <div class="jl" id="joblist"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.join{background:linear-gradient(150deg,#161b5e 0%,#1d3f9e 60%,#1f5fbf 100%);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:start}
+.join .lede{color:#d3dbff}
+.perks{display:grid;gap:12px;margin-top:30px}
+.perk{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;background:#ffffff12;border:1px solid #ffffff22;border-radius:18px;padding:16px}
+.perk i{width:40px;height:40px;border-radius:12px;background:var(--orange);display:grid;place-items:center;color:#fff}
+.perk p{color:#d3dbff;font-size:15.5px}.perk b{color:#fff;display:block}
+.panel{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(22px,3vw,34px);display:grid;gap:16px;box-shadow:0 30px 60px -30px #00000099}
+.panel h3{font-size:22px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+fieldset{border:0;padding:0;margin:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:8px;font-weight:500;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;margin:0;min-height:44px;cursor:pointer;transition:border-color .15s,background .15s}
+.checks label:has(input:checked){border-color:var(--blue);background:var(--ice)}
+.checks input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--blue)}
+.ok{display:none;background:light-dark(#e8f6ee,#13302a);color:light-dark(#145c35,#8ee6b4);border-radius:14px;padding:14px 16px;font-weight:600}
+.ok.on{display:block}
+.photo{display:flex;align-items:center;gap:14px}
+.photo img{width:60px;height:60px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none}
+.photo img:not([src]){display:none}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+@media(max-width:540px){.g2{grid-template-columns:1fr}}
+</style>
+<section class="band join" id="join"><div class="wrap two">
+  <div>
+    <h2>Join our promotions and events team</h2>
+    <p class="lede">Register once and we'll message you when a campaign or event matches your district and availability. Ideal for students and young people who want flexible, paid work.</p>
+    <div class="perks">
+      <div class="perk"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 10a2.5 2 0 0 1 5 0c0 2.5-5 1.5-5 4a2.5 2 0 0 0 5 0"/></svg></i><p><b>Clear pay, agreed upfront</b>Daily or shift rates confirmed before every job.</p></div>
+      <div class="perk"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></i><p><b>Briefing before you start</b>We explain the brand, the product and what to say.</p></div>
+      <div class="perk"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 19l1.5-4A7.5 7.5 0 1 1 9 17.5z"/></svg></i><p><b>Job alerts on WhatsApp</b>Tick the box and join the groups for your interests.</p></div>
+    </div>
+  </div>
+  <form class="panel" id="f-staff" data-col="staff">
+    <h3>Register as promotional staff</h3>
+    <div class="g2">
+      <div><label for="s-name">Full name *</label><input id="s-name" name="name" required autocomplete="name"></div>
+      <div><label for="s-age">Age *</label><input id="s-age" name="age" type="number" min="18" max="60" required></div>
+    </div>
+    <div class="g2">
+      <div><label for="s-phone">WhatsApp number *</label><input id="s-phone" name="phone" type="tel" required placeholder="07X XXX XXXX"></div>
+      <div><label for="s-dist">Home district *</label><select id="s-dist" name="district" required class="dists"></select></div>
+    </div>
+    <fieldset><legend>When are you available?</legend><div class="checks">
+      <label><input type="checkbox" name="avail" value="Weekdays">Weekdays</label><label><input type="checkbox" name="avail" value="Weekends" checked>Weekends</label><label><input type="checkbox" name="avail" value="Evenings">Evenings</label><label><input type="checkbox" name="avail" value="School holidays">Holidays</label>
+    </div></fieldset>
+    <fieldset><legend>What work interests you?</legend><div class="checks">
+      <label><input type="checkbox" name="interests" value="Promotions" checked>Promotions</label><label><input type="checkbox" name="interests" value="Events">Events</label><label><input type="checkbox" name="interests" value="Part-time jobs">Part-time</label><label><input type="checkbox" name="interests" value="Permanent jobs">Permanent</label>
+    </div></fieldset>
+    <fieldset><legend>Languages</legend><div class="checks">
+      <label><input type="checkbox" name="lang" value="Sinhala">Sinhala</label><label><input type="checkbox" name="lang" value="Tamil">Tamil</label><label><input type="checkbox" name="lang" value="English">English</label>
+    </div></fieldset>
+    <div><label for="s-exp">Previous experience</label><textarea id="s-exp" name="experience" placeholder="Promotions, events, customer service, sales"></textarea></div>
+    <div class="photo"><img id="s-prev" alt=""><div style="flex:1"><label for="s-photo">Recent photo</label><input id="s-photo" name="photo" type="file" accept="image/*"></div></div>
+    <div class="checks"><label><input type="checkbox" name="wa" value="Yes" checked>Add me to WhatsApp job groups</label><label><input type="checkbox" name="consent" value="Yes" required>I agree to the privacy notice *</label></div>
+    <button class="btn pri" type="submit">Register now</button>
+    <p class="ok" role="status">You're registered. We'll message you on WhatsApp when a matching campaign comes up.</p>
+  </form>
+</div></section>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14.5px "DM Sans",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+[hidden]{display:none!important}
+.flow{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:0}
+.flow li{position:relative;padding:0 0 26px 58px}
+.flow li::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+.flow li:last-child::before{display:none}
+.flow .n{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--peach);color:var(--orange-ink);display:grid;place-items:center;font:700 17px Poppins,sans-serif}
+.flow b{display:block;font-size:17px}.flow p{color:var(--mut)}
+.co-panel{border:1px solid var(--line);box-shadow:var(--sh)}
+</style>
+<section class="band" id="companies"><div class="wrap two">
+  <div>
+    <h2>For companies: hire staff or book a service</h2>
+    <p class="lede">Tell us what you need. Our team replies within one working day with candidates, a plan or a quotation.</p>
+    <ol class="flow">
+      <li><span class="n">1</span><b>Send your request</b><p>A vacancy, a promotional campaign, an event or an advertising brief.</p></li>
+      <li><span class="n">2</span><b>We match and propose</b><p>A shortlist for jobs, or a plan with staffing and cost for services.</p></li>
+      <li><span class="n">3</span><b>You approve, we deliver</b><p>We brief the people, coordinate on the day and send you the attendance and report.</p></li>
+    </ol>
+  </div>
+  <form class="panel co-panel" id="f-co" data-col="co">
+    <div><span style="display:block;font-weight:600;font-size:14.5px;margin-bottom:8px" id="needlbl">What do you need?</span>
+      <div class="seg" role="group" aria-labelledby="needlbl" id="seg">
+        <button type="button" data-v="Permanent staff" aria-pressed="true">Permanent staff</button><button type="button" data-v="Part-time staff" aria-pressed="false">Part-time staff</button><button type="button" data-v="Promotional campaign" aria-pressed="false">Promotion</button><button type="button" data-v="Event management" aria-pressed="false">Event</button><button type="button" data-v="Advertising" aria-pressed="false">Advertising</button>
+      </div>
+      <input type="hidden" name="need" id="c-need" value="Permanent staff">
+    </div>
+    <div class="g2">
+      <div><label for="c-company">Company name *</label><input id="c-company" name="company" required autocomplete="organization"></div>
+      <div><label for="c-contact">Contact person *</label><input id="c-contact" name="contact" required autocomplete="name"></div>
+    </div>
+    <div class="g2">
+      <div><label for="c-phone">Phone *</label><input id="c-phone" name="phone" type="tel" required></div>
+      <div><label for="c-email">Email *</label><input id="c-email" name="email" type="email" required autocomplete="email"></div>
+    </div>
+    <div class="g2 hire">
+      <div><label for="c-role">Job title *</label><input id="c-role" name="role" placeholder="e.g. Sales executive" required></div>
+      <div><label for="c-num">Positions</label><input id="c-num" name="positions" type="number" min="1" value="1"></div>
+    </div>
+    <div class="g2 svcf" hidden>
+      <div><label for="c-date">Start date</label><input id="c-date" name="date" type="date"></div>
+      <div><label for="c-budget">Budget range</label><select id="c-budget" name="budget"><option>Not sure yet</option><option>Under LKR 100,000</option><option>LKR 100,000 – 500,000</option><option>LKR 500,000 – 1,500,000</option><option>Above LKR 1,500,000</option></select></div>
+    </div>
+    <div><label for="c-loc">Location *</label><select id="c-loc" name="location" required class="dists"></select></div>
+    <div><label for="c-detail" id="c-dl">Job description and requirements</label><textarea id="c-detail" name="detail"></textarea></div>
+    <button class="btn pri" type="submit">Send request</button>
+    <p class="ok" role="status">Request received. Our team will contact you within one working day.</p>
+  </form>
+</div></section>
+
+<style>
+.ev{background:#0e1240;color:#fff}
+.ev .lede{color:#c3cbf2}
+.route{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:44px}
+.route::before{content:"";position:absolute;left:22px;right:22px;top:21px;height:2px;background:repeating-linear-gradient(90deg,#f26b1f 0 10px,transparent 10px 18px)}
+.stop{position:relative}
+.stop .n{position:relative;width:44px;height:44px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font:700 17px Poppins,sans-serif;box-shadow:0 0 0 6px #0e1240}
+.stop h3{margin:18px 0 6px;font-size:19px}.stop p{color:#c3cbf2;font-size:15.5px}
+.kinds{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+.kinds span{border:1px solid #ffffff30;border-radius:999px;padding:10px 18px;font-weight:500;color:#e6ebff}
+@media(max-width:860px){.route{grid-template-columns:1fr;gap:22px}.route::before{left:21px;right:auto;top:22px;bottom:22px;width:2px;height:auto;background:repeating-linear-gradient(180deg,#f26b1f 0 10px,transparent 10px 18px)}.stop{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 16px}.stop h3{margin:8px 0 4px}.stop p{grid-column:2}}
+</style>
+<section class="band ev" id="events"><div class="wrap">
+  <div class="sec-head"><div><h2>Event management, from brief to final report</h2><p class="lede">We supply the plan, the people and the coordination, so your team can focus on guests and your brand.</p></div><a class="btn pri" href="#companies" id="bookev">Plan an event</a></div>
+  <div class="route">
+    <div class="stop"><span class="n">1</span><h3>Brief</h3><p>Goals, audience, dates, venue and budget.</p></div>
+    <div class="stop"><span class="n">2</span><h3>Plan</h3><p>Concept, run sheet, logistics and a clear quotation.</p></div>
+    <div class="stop"><span class="n">3</span><h3>Staff</h3><p>Hosts, promoters, ushers and crew, selected and briefed.</p></div>
+    <div class="stop"><span class="n">4</span><h3>Run</h3><p>On-site coordinators manage set-up, timing and people.</p></div>
+    <div class="stop"><span class="n">5</span><h3>Report</h3><p>Attendance, photos and feedback after the event.</p></div>
+  </div>
+  <div class="kinds"><span>Product launches</span><span>Brand roadshows</span><span>In-store activations</span><span>Exhibitions and trade stalls</span><span>Corporate events</span><span>Campus events</span><span>Sampling drives</span></div>
+</div></section>
+
+<style>
+.contact .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.cc{display:flex;flex-direction:column;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);text-decoration:none}
+a.cc:hover{border-color:var(--blue)}
+.cc span{font-size:13.5px;color:var(--mut);font-weight:600}.cc b{overflow-wrap:anywhere;font-size:16.5px}
+.cc.wa-c{background:light-dark(#e9f8ef,#10291f);border-color:light-dark(#bfe8cf,#1d4a35)}
+.soc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.soc a{min-height:44px;padding:0 16px;font-size:15px}
+@media(max-width:860px){.contact .grid{grid-template-columns:1fr}}
+@media(max-width:420px){.cards{grid-template-columns:1fr}}
+</style>
+<section class="band contact" id="contact"><div class="wrap grid">
+  <div>
+    <h2>Let's talk</h2>
+    <p class="lede">WhatsApp is the fastest way to reach us. For company enquiries, email or the form works just as well.</p>
+    <div class="cards">
+      <a class="cc wa-c" href="https://wa.me/94771234567?text=Hi%20Pluggus%20Media" target="_blank" rel="noopener"><span>WhatsApp</span><b>+94 77 123 4567</b></a>
+      <div class="cc"><span>Phone</span><b>+94 11 234 5678</b></div>
+      <div class="cc"><span>Email</span><b>hello@pluggusmedia.lk</b></div>
+      <div class="cc"><span>Office hours</span><b>Mon – Sat, 9 am – 6 pm</b></div>
+    </div>
+    <div class="soc"><a class="btn" href="https://facebook.com" target="_blank" rel="noopener">Facebook</a><a class="btn" href="https://instagram.com" target="_blank" rel="noopener">Instagram</a><a class="btn" href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a><a class="btn" href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a></div>
+    <p class="note" style="margin-top:14px">Contact details and social links are placeholders until the real ones are added.</p>
+  </div>
+  <form class="panel co-panel" id="f-msg" data-col="msgs">
+    <h3>Send us a message</h3>
+    <div class="g2"><div><label for="m-name">Your name *</label><input id="m-name" name="name" required autocomplete="name"></div><div><label for="m-contact">Phone or email *</label><input id="m-contact" name="contact" required></div></div>
+    <div><label for="m-type">I am a</label><select id="m-type" name="who"><option>Job seeker</option><option>Company or employer</option><option>Business client</option><option>Other</option></select></div>
+    <div><label for="m-msg">Message *</label><textarea id="m-msg" name="message" required></textarea></div>
+    <button class="btn pri" type="submit">Send message</button>
+    <p class="ok" role="status">Message sent. We'll get back to you soon.</p>
+  </form>
+</div></section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:#0a0e28b3;backdrop-filter:blur(4px);z-index:60;display:grid;place-items:center;padding:16px}
+.ov .panel{width:min(560px,100%);max-height:calc(100% - 32px);overflow:auto}
+.mh{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.x{flex:none;background:var(--soft);border:0;color:var(--ink);font-size:24px;line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer}
+</style>
+<div class="ov" id="apply" hidden>
+  <form class="panel" id="f-app" data-col="apps" role="dialog" aria-modal="true" aria-labelledby="a-title">
+    <div class="mh"><div><h3 id="a-title">Apply</h3><p class="note" id="a-sub" style="margin-top:6px"></p></div><button class="x" type="button" id="aclose" aria-label="Close">×</button></div>
+    <input type="hidden" name="job" id="a-job">
+    <div><label for="a-name">Full name *</label><input id="a-name" name="name" required autocomplete="name"></div>
+    <div class="g2"><div><label for="a-phone">WhatsApp number *</label><input id="a-phone" name="phone" type="tel" required></div><div><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email"></div></div>
+    <div><label for="a-cv">CV (PDF or Word)</label><input id="a-cv" name="cv" type="file" accept=".pdf,.doc,.docx"></div>
+    <div><label for="a-msg">Why are you a good fit?</label><textarea id="a-msg" name="message"></textarea></div>
+    <button class="btn pri" type="submit">Submit application</button>
+    <p class="ok" role="status">Application sent. We'll contact you on WhatsApp if you're shortlisted.</p>
+  </form>
+</div>
+
+<style>
+#admin{min-height:100vh;background:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.kpi b{display:block;font:700 clamp(28px,4vw,38px)/1 Poppins,sans-serif}
+.kpi span{color:var(--mut);font-size:14px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td select{min-height:38px;padding:6px 8px;font-size:14px;width:auto}
+.del{background:none;border:0;color:#d4294a;font:700 14px "DM Sans",sans-serif;cursor:pointer;min-height:38px}
+.addjob{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px;align-items:end}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 4px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 10px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}}
+</style>
+<section class="band" id="admin" hidden><div class="wrap">
+  <div class="sec-head" style="margin-bottom:0"><div><h2>Admin dashboard</h2><p class="lede">Applications, registrations, company requests and job listings in one place.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#home">Back to website</a><button class="btn" type="button" id="reset">Reset demo data</button></div></div>
+  <p class="note" style="margin-top:12px">Demo only: data stays in this browser and starts with sample records. The live version would use a secure database with staff logins.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="seg" id="atabs" style="margin-top:24px"></div>
+  <div class="tbl"><table class="stack" id="atbl"></table></div>
+  <form class="addjob" id="f-job" hidden>
+    <div><label for="j-t">Job title</label><input id="j-t" required></div>
+    <div><label for="j-co">Company</label><input id="j-co" required></div>
+    <div><label for="j-type">Type</label><select id="j-type"><option>Part-time</option><option>Permanent</option><option>Promotion</option><option>Event</option></select></div>
+    <div><label for="j-dur">Duration</label><select id="j-dur"><option>One day</option><option>A few days</option><option>One week</option><option>One month</option><option>Ongoing</option></select></div>
+    <div><label for="j-loc">Location</label><select id="j-loc" class="dists"></select></div>
+    <div><label for="j-pay">Pay</label><input id="j-pay" placeholder="LKR 3,000 / day"></div>
+    <div><label for="j-when">Dates and hours</label><input id="j-when" placeholder="Sat 12 Dec, 9 am – 5 pm"></div>
+    <button class="btn pri" type="submit">Publish job</button>
+  </form>
+</div></section>
+
+<style>
+footer{background:#0b0f33;color:#b9c1ea;padding:56px 0 28px;font-size:15px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
+footer h4{font:600 15px Poppins,sans-serif;color:#fff;margin:0 0 12px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{color:#dfe4ff;text-decoration:none}footer a:hover{color:#fff;text-decoration:underline}
+.fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px;padding-top:22px;border-top:1px solid #ffffff1f;font-size:14px}
+@media(max-width:820px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>:first-child{grid-column:1/-1}}
+</style>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><a class="logo" href="#home" style="display:inline-block"><img src="logo.png" alt="Pluggus Media" width="106" height="48"></a><p style="margin-top:14px;max-width:34ch">Recruitment, promotional staffing, events and advertising across Sri Lanka.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="#about">About us</a></li><li><a href="#services">Services</a></li><li><a href="#events">Event management</a></li></ul></div>
+    <div><h4>Work with us</h4><ul><li><a href="#jobs">Find jobs</a></li><li><a href="#join">Join our team</a></li><li><a href="#companies">Hire staff</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="https://wa.me/94771234567" target="_blank" rel="noopener">WhatsApp us</a></li><li><a href="#contact">Send a message</a></li><li><a href="#admin">Admin (demo)</a></li></ul></div>
+  </div>
+  <div class="fbot"><span>© 2026 Pluggus Media. Total Media Solutions.</span><span>Colombo, Sri Lanka</span></div>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WA='94771234567';
+const DIST=['Colombo','Gampaha','Kalutara','Kandy','Galle','Matara','Kurunegala','Negombo','Jaffna','Anuradhapura','Ratnapura','Badulla','Trincomalee','Batticaloa','Nuwara Eliya','Island-wide'];
+$$('.dists').forEach(s=>s.insertAdjacentHTML('beforeend',DIST.map(d=>`<option>${d}</option>`).join('')));
+const now=()=>{const d=new Date();return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+
+/* compass ticks */
+let tk='';for(let i=0;i<72;i++){const a=i*5*Math.PI/180,big=i%9===0,r1=big?190:198,r2=212;tk+=`<line x1="${260+r1*Math.sin(a)}" y1="${260-r1*Math.cos(a)}" x2="${260+r2*Math.sin(a)}" y2="${260-r2*Math.cos(a)}" stroke-width="${big?4:2}" stroke-opacity="${big?1:.7}"/>`}
+$('#ticks').innerHTML=tk;
+
+const SEED={
+ jobs:[
+  {id:1,t:'Brand promoter, supermarket sampling',co:'Beverage brand',loc:'Colombo',type:'Promotion',dur:'A few days',pay:'LKR 3,500 / day',when:'Sat 12 – Sun 13 Dec, 9 am – 5 pm'},
+  {id:2,t:'Customer service executive',co:'Telecom retailer',loc:'Colombo',type:'Permanent',dur:'Ongoing',pay:'LKR 65,000 / month',when:'Full-time, Mon – Fri'},
+  {id:3,t:'Event usher and registration staff',co:'Corporate conference',loc:'Colombo',type:'Event',dur:'One day',pay:'LKR 4,000 / day',when:'Fri 18 Dec, 7 am – 4 pm'},
+  {id:4,t:'Weekend cashier',co:'Fashion store chain',loc:'Kandy',type:'Part-time',dur:'One month',pay:'LKR 1,200 / hour',when:'Weekends, 19 Dec – 17 Jan'},
+  {id:5,t:'Roadshow promoter',co:'Mobile wallet app',loc:'Island-wide',type:'Promotion',dur:'One week',pay:'LKR 4,500 / day + travel',when:'5 – 11 Jan 2027'},
+  {id:6,t:'Junior graphic designer',co:'Advertising agency',loc:'Gampaha',type:'Permanent',dur:'Ongoing',pay:'LKR 80,000 / month',when:'Full-time'},
+  {id:7,t:'Warehouse packing assistant',co:'Logistics company',loc:'Negombo',type:'Part-time',dur:'One week',pay:'LKR 3,000 / day',when:'14 – 20 Dec, 8 am – 4 pm'},
+  {id:8,t:'Product launch hosts',co:'Electronics brand',loc:'Galle',type:'Event',dur:'One day',pay:'LKR 5,000 / day',when:'Sun 10 Jan 2027'}],
+ apps:[{id:11,at:'3 Dec 10:14',name:'Nimesha Perera',phone:'071 555 0182',job:'Brand promoter, supermarket sampling',status:'Shortlisted'},{id:12,at:'4 Dec 16:40',name:'Kavin Raj',phone:'076 555 0129',job:'Customer service executive',status:'New'}],
+ staff:[{id:21,at:'2 Dec 09:02',name:'Dilan Fernando',age:'21',district:'Gampaha',phone:'077 555 0144',avail:['Weekends','Evenings'],interests:['Promotions','Events'],wa:'Yes',status:'Contacted'},{id:22,at:'4 Dec 18:21',name:'Sajini Wickrama',age:'23',district:'Colombo',phone:'070 555 0167',avail:['Weekdays','Weekends'],interests:['Promotions'],wa:'Yes',status:'New'}],
+ co:[{id:31,at:'1 Dec 11:30',need:'Event management',company:'Sample Foods (Pvt) Ltd',contact:'R. Silva',phone:'011 555 0100',location:'Colombo',detail:'Product launch for 200 guests',status:'Contacted'}],
+ msgs:[{id:41,at:'5 Dec 08:55',name:'Ayesha M.',contact:'075 555 0190',who:'Job seeker',message:'Are there weekend jobs in Kandy?',status:'New'}]};
+let D;
+try{D=JSON.parse(localStorage.getItem('pluggus-demo-v3'))}catch(e){}
+if(!D||!D.jobs)D=JSON.parse(JSON.stringify(SEED));
+const save=()=>{try{localStorage.setItem('pluggus-demo-v3',JSON.stringify(D))}catch(e){}};
+
+/* hero chips */
+const ICO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/></svg>';
+const drawChips=()=>{$('#chips').innerHTML=D.jobs.slice(0,3).map((j,i)=>`<a class="chip ${'abc'[i]}" href="#jobs"><i>${ICO}</i><span><b>${esc(j.t.split(',')[0])}</b><span>${esc(j.loc)} · ${esc(j.pay)}</span></span></a>`).join('')};
+
+/* audience tabs */
+const STEPS={seekers:[['Find a job','Browse the board, or follow our WhatsApp groups and Facebook Page for new openings.'],['Apply in minutes','Send your details and CV here, or message us on WhatsApp.'],['Get briefed and start','We confirm the shift, explain the job and stay in touch until it ends.']],
+ employers:[['Send your vacancy','Use the company form, or call us with the role and requirements.'],['Receive a shortlist','We screen candidates and send the best matches within days.'],['Hire with confidence','You interview and choose; we follow up after the placement.']],
+ brands:[['Share your brief','Product, dates, locations and the promoters or event you need.'],['Approve the plan','A clear quotation with staffing, schedule and deliverables.'],['We run it','Staff briefed, attendance tracked, and a report when it is done.']]};
+const drawSteps=k=>{$('#steps').innerHTML=STEPS[k].map(([b,p],i)=>`<li><span class="n">${i+1}</span><div><b>${b}</b><p>${p}</p></div></li>`).join('');$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k))};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawSteps(b.dataset.k)});
+$('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=$$('#tabs button'),i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),n=bs.at((i+(e.key==='ArrowRight'?1:-1))%bs.length);n.focus();drawSteps(n.dataset.k)});
+
+/* jobs */
+const drawJobs=()=>{const q=$('#q').value.trim().toLowerCase(),t=$('#ft').value,l=$('#fl').value,d=$('#fd').value;
+ const list=D.jobs.filter(j=>(!t||j.type===t)&&(!l||j.loc===l)&&(!d||j.dur===d)&&(!q||(j.t+' '+j.co+' '+j.type+' '+j.when).toLowerCase().includes(q)));
+ $('#count').textContent=`${list.length} ${list.length===1?'job':'jobs'} found`;
+ $('#joblist').innerHTML=list.length?list.map(j=>`<article class="job"><div class="jt"><span class="tag t-${esc(j.type)}">${esc(j.type)}</span><span class="pay">${esc(j.pay)}</span></div><h3>${esc(j.t)}</h3><p class="co">${esc(j.co)}</p><div class="facts"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(j.loc)}</span><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>${esc(j.dur)}</span></div><p class="note">${esc(j.when)}</p><div class="acts"><button class="btn pri" type="button" data-apply="${j.id}">Apply</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Hi Pluggus Media, I am interested in: '+j.t+' ('+j.loc+')')}">WhatsApp</a></div></article>`).join(''):'<p class="empty">No jobs match these filters yet. Clear the filters, or register below to get alerts on WhatsApp.</p>'};
+['#q','#ft','#fl','#fd'].forEach(s=>$(s).addEventListener('input',drawJobs));
+$('#clear').addEventListener('click',()=>{['#q','#ft','#fl','#fd'].forEach(s=>$(s).value='');drawJobs()});
+const goJobs=()=>{drawJobs();$('#jobs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('#finder').addEventListener('submit',e=>{e.preventDefault();$('#q').value=$('#hq').value;$('#ft').value=$('#ht').value;$('#fl').value=$('#hl').value;$('#fd').value='';goJobs()});
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;['#q','#ft','#fl','#fd'].forEach(s=>$(s).value='');if(b.dataset.t)$('#ft').value=b.dataset.t;if(b.dataset.q)$('#q').value=b.dataset.q;goJobs()});
+const ov=$('#apply');let lastFocus;
+$('#joblist').addEventListener('click',e=>{const b=e.target.closest('[data-apply]');if(!b)return;const j=D.jobs.find(x=>String(x.id)===b.dataset.apply);if(!j)return;lastFocus=b;
+ const f=$('#f-app');f.reset();f.querySelector('.ok').classList.remove('on');$('#a-title').textContent=j.t;$('#a-sub').textContent=`${j.co} · ${j.loc} · ${j.dur} · ${j.pay}`;$('#a-job').value=j.t;ov.hidden=false;$('#a-name').focus()});
+const closeOv=()=>{ov.hidden=true;lastFocus&&lastFocus.focus()};
+$('#aclose').addEventListener('click',closeOv);ov.addEventListener('click',e=>{if(e.target===ov)closeOv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ov.hidden)closeOv();closeMenu()}});
+
+/* menu + active section */
+const top_=$('#top'),menu=$('#menu');
+const closeMenu=()=>{top_.classList.remove('open');menu.setAttribute('aria-expanded','false')};
+menu.addEventListener('click',()=>{const o=top_.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
+$('#nav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
+const secObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)$$('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
+['about','services','jobs','join','companies','events','contact'].forEach(id=>secObs.observe(document.getElementById(id)));
+
+/* company form */
+const seg=$('#seg');
+const setNeed=v=>{seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));$('#c-need').value=v;const hire=v.includes('staff');$('.hire').hidden=!hire;$('.svcf').hidden=hire;$('#c-role').required=hire;$('#c-dl').textContent=hire?'Job description and requirements':'Tell us about your '+v.toLowerCase()+' (goals, audience, staff needed)'};
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setNeed(b.dataset.v)});
+$('#bookev').addEventListener('click',()=>setNeed('Event management'));
+$('#s-photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>$('#s-prev').src=r.result;r.readAsDataURL(f)});
+
+/* form capture */
+const read=f=>{const o={};for(const[k,v]of new FormData(f)){const val=v instanceof File?v.name:v;if(k==='photo'||k==='cv'){o[k]=val?'Attached':'';continue}if(['avail','interests','lang'].includes(k))(o[k]=o[k]||[]).push(val);else o[k]=val}return o};
+$$('form[data-col]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const o=read(f);if(f.dataset.col==='co')o.detail=[o.role&&o.role+' × '+(o.positions||1),o.date,o.budget&&o.budget!=='Not sure yet'?o.budget:'',o.detail].filter(Boolean).join(' · ');
+ D[f.dataset.col].unshift({id:Date.now(),at:now(),status:'New',...o});save();const ok=f.querySelector('.ok');ok.classList.add('on');
+ if(f.id==='f-app'){f.querySelectorAll('input:not([type=hidden]),textarea').forEach(i=>i.value='');setTimeout(closeOv,1800)}else{const keep=f.id==='f-co'?$('#c-need').value:null;f.reset();if(keep)setNeed(keep);$('#s-prev').removeAttribute('src')}
+ setTimeout(()=>ok.classList.remove('on'),6000);drawAdmin()}));
+
+/* admin */
+const ST=['New','Contacted','Shortlisted','Placed','Closed'];
+const TABS={apps:['Job applications',[['at','Received'],['name','Name'],['phone','Phone'],['job','Job']]],
+ staff:['Promotional staff',[['at','Registered'],['name','Name'],['age','Age'],['district','District'],['phone','Phone'],['avail','Availability'],['interests','Interests'],['wa','WhatsApp groups']]],
+ co:['Company requests',[['at','Received'],['need','Request'],['company','Company'],['contact','Contact'],['phone','Phone'],['location','Location'],['detail','Details']]],
+ msgs:['Messages',[['at','Received'],['name','Name'],['contact','Contact'],['who','From'],['message','Message']]],
+ jobs:['Job listings',[['t','Title'],['co','Company'],['type','Type'],['dur','Duration'],['loc','Location'],['pay','Pay'],['when','Dates']]]};
+let tab='apps';
+const drawAdmin=()=>{
+ $('#kpis').innerHTML=Object.entries(TABS).map(([k,[n]])=>`<div class="kpi"><b>${D[k].length}</b><span>${n}${k!=='jobs'?` · ${D[k].filter(r=>r.status==='New').length} new`:''}</span></div>`).join('');
+ $('#atabs').innerHTML=Object.entries(TABS).map(([k,[n]])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join('');
+ const cols=TABS[tab][1],rows=D[tab];
+ $('#atbl').innerHTML=`<thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>${tab==='jobs'?'':'Status'}</th><th></th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td data-l="${c[1]}">${esc(Array.isArray(r[c[0]])?r[c[0]].join(', '):r[c[0]])}</td>`).join('')}<td data-l="${tab==='jobs'?'':'Status'}">${tab==='jobs'?'':`<select data-s="${r.id}" aria-label="Status">${ST.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>`}</td><td><button class="del" type="button" data-d="${r.id}">Delete</button></td></tr>`).join(''):`<tr><td colspan="${cols.length+2}" style="padding:30px;text-align:center;color:var(--mut)">Nothing here yet.</td></tr>`}</tbody>`;
+ $('#f-job').hidden=tab!=='jobs'};
+$('#atabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;drawAdmin()}});
+$('#atbl').addEventListener('change',e=>{const s=e.target.closest('[data-s]');if(!s)return;const r=D[tab].find(x=>String(x.id)===s.dataset.s);if(r){r.status=s.value;save();drawAdmin()}});
+$('#atbl').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;D[tab]=D[tab].filter(x=>String(x.id)!==b.dataset.d);save();drawAdmin();drawJobs();drawChips()});
+$('#f-job').addEventListener('submit',e=>{e.preventDefault();D.jobs.unshift({id:Date.now(),t:$('#j-t').value,co:$('#j-co').value,type:$('#j-type').value,dur:$('#j-dur').value,loc:$('#j-loc').value,pay:$('#j-pay').value||'Pay on request',when:$('#j-when').value||'Flexible'});save();e.target.reset();drawAdmin();drawJobs();drawChips()});
+$('#reset').addEventListener('click',()=>{D=JSON.parse(JSON.stringify(SEED));save();drawAdmin();drawJobs();drawChips()});
+
+/* routing */
+const route=()=>{const a=location.hash==='#admin';$('#admin').hidden=!a;$('#site').hidden=a;$('#nav').hidden=a;$('.top .cta').hidden=a;if(a)window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);
+drawChips();drawSteps('seekers');drawJobs();drawAdmin();route();
+}
+</script>
+</body>
+</html>

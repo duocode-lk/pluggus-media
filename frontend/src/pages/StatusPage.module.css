@@ -1,0 +1,43 @@
+.page {
+  min-height: 100vh;
+  background: var(--soft);
+}
+.logo {
+  background: #fff;
+  border-radius: 12px;
+  padding: 4px 8px;
+  height: 56px;
+  width: auto;
+}
+.title {
+  font-size: clamp(32px, 5vw, 48px);
+  margin-top: 28px;
+}
+.card {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px;
+  max-width: 640px;
+}
+.card > div {
+  flex: 1 1 260px;
+}
+.dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mut);
+}
+.dot[data-state='ok'] {
+  background: #1b9a55;
+}
+.dot[data-state='error'] {
+  background: #d4294a;
+}

@@ -1,0 +1,40 @@
+/* Design tokens ported from docs/design/prototype.html. light-dark() follows color-scheme,
+   which the theme toggle sets on <html data-theme="light|dark"> (absent = follow the system). */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0a0e28);
+  --soft: light-dark(#f4f6fc, #10153a);
+  --card: light-dark(#ffffff, #141a45);
+  --ink: light-dark(#0f1336, #eef1ff);
+  --mut: light-dark(#555b7c, #a9b0d6);
+  --line: light-dark(#e2e6f2, #262d60);
+  --navy: #161b5e;
+  --blue: #1f5fbf;
+  --orange: #f26b1f;
+  --orange-ink: light-dark(#c2490a, #ff9a5c);
+  --peach: light-dark(#fff1e6, #2d1c18);
+  --ice: light-dark(#eaf2fd, #132257);
+  --sh: 0 1px 2px #0f13360d, 0 8px 24px -12px #0f133633;
+
+  /* Status colours (job tags, coverage, attendance) */
+  --green-bg: light-dark(#e8f6ee, #13302a);
+  --green-ink: light-dark(#1b7a45, #6fd39b);
+  --amber-bg: light-dark(#fff4d6, #352a0e);
+  --amber-ink: light-dark(#8a5a00, #f5c451);
+  --red-bg: light-dark(#fde8ec, #3a1420);
+  --red-ink: light-dark(#b4213f, #ff8fa6);
+  --violet-bg: light-dark(#f1ecff, #261d4d);
+  --violet-ink: light-dark(#5b3cc4, #b9a4ff);
+  --grey-bg: light-dark(#eef0f6, #1f2550);
+  --grey-ink: light-dark(#4a5072, #b7bde0);
+
+  --font-head: Poppins, 'DM Sans', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --header-h: 72px;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

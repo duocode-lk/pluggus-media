@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/src/generated/
+frontend/test-results/
+frontend/playwright-report/
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
