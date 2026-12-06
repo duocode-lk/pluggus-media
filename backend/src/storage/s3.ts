@@ -13,12 +13,18 @@ export class S3Storage implements FileStorage {
 
   constructor(
     private readonly bucket: string,
-    options: { endpoint?: string; region: string; accessKeyId?: string; secretAccessKey?: string },
+    options: {
+      endpoint?: string;
+      region: string;
+      forcePathStyle: boolean;
+      accessKeyId?: string;
+      secretAccessKey?: string;
+    },
   ) {
     this.client = new S3Client({
       region: options.region,
       endpoint: options.endpoint || undefined,
-      forcePathStyle: Boolean(options.endpoint),
+      forcePathStyle: options.forcePathStyle,
       credentials:
         options.accessKeyId && options.secretAccessKey
           ? { accessKeyId: options.accessKeyId, secretAccessKey: options.secretAccessKey }
