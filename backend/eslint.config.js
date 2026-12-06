@@ -16,4 +16,6 @@ export default tseslint.config(
       'no-console': 'error',
     },
   },
+  // Command-line scripts talk to the terminal.
+  { files: ['prisma/**/*.ts'], rules: { 'no-console': 'off' } },
 );

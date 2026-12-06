@@ -94,9 +94,9 @@ All models have `id` (cuid), `createdAt`, `updatedAt`; `deletedAt` on Candidate,
 | StaffUser | role enum `OWNER \| MANAGER \| RECRUITER \| COORDINATOR`; `tokenVersion` int so logout-everywhere, password reset and deactivation invalidate tokens |
 | Candidate | `phone` unique (normalised `+94…`); enum arrays for availability and interests; `blacklistReason?`; `anonymisedAt?` for "delete my data" |
 | CandidateNote, Company, CompanyContact | as outlined; Company `kind` enum EMPLOYER/CLIENT/BOTH |
-| Job | **`slug` unique** (title + short id) for `/jobs/:slug`; `payRate` and `clientRate` as `Decimal(10,2)`; `customDates Date[]`; `shiftStart/shiftEnd` as `"HH:mm"` strings; `ownerId` = staff in charge |
+| Job | **`slug` unique** (title + short id) for `/jobs/:slug`; stored **`duration`** enum (recomputed on save) so the board can filter by it; `payRate` and `clientRate` as `Decimal(12,2)`; `customDates Date[]`; `shiftStart/shiftEnd` as `"HH:mm"` strings; `ownerId` = staff in charge |
 | Shift | `date @db.Date`, `start/end "HH:mm"`, unique(jobId, date) |
-| Application | status incl. INTERVIEW; `source` |
+| Application | status incl. INTERVIEW; `source`; `consentAt`; unique(candidateId, jobId) so re-applying updates instead of duplicating |
 | Assignment, AssignmentDay | `allDays`; `replacedById` self-relation; `rate` defaults to job pay rate |
 | Attendance | unique(assignmentId, shiftId); `supervisorConfirmedAt`, `approvedById/At` |
 | PayLine | one per assignment, recalculated when attendance is approved; status PENDING → APPROVED → PAID (+ `reference`, `paidAt`) |
@@ -109,6 +109,19 @@ All models have `id` (cuid), `createdAt`, `updatedAt`; `deletedAt` on Candidate,
 Dates: timestamps stored in UTC; shift dates as plain `DATE`; "today" and all day boundaries computed in Asia/Colombo (UTC+05:30, no daylight saving).
 
 **Business rules** live in `backend/src/services` as pure functions with unit tests: shift generation (all four working-day patterns, add/remove on change, 409 with locked dates), duration labels, clash detection (time overlap + availability), coverage FULL/SHORT/OVER, pay (four pay bases), client billing (NO_SHOW/ABSENT_NOTICE not billable, REPLACED counted once), reliability (≥ 3 marked shifts), phone normalisation and dedupe, age 18+.
+
+### Rule details decided while building (milestone 2)
+
+| Rule | As implemented |
+| --- | --- |
+| Shift generation | One shift per working date. Permanent jobs never get shifts. Ongoing jobs (no end date) get shifts up to 56 days ahead, rolling forward on each save and never shrinking. Missing times/head count default to 09:00–17:00 and 1 person. Changing the job's times or head count updates future shifts that nobody edited by hand. |
+| Clash: availability | No stated availability → no warning. Sat/Sun need WEEKENDS; weekdays need WEEKDAYS, or EVENINGS when the shift starts at 17:00 or later. HOLIDAYS isn't checked (the system has no holiday calendar). Overlap is checked on the same date; an end time at or before the start means the shift runs past midnight. |
+| Coverage | Counts CONFIRMED and COMPLETED assignments that cover the shift, minus anyone marked ABSENT_NOTICE, NO_SHOW or REPLACED for it. Colours: green = full or over, amber = short 1–2, red = short 3+. |
+| Replacement | "Replace for this day" marks the original person REPLACED and gives the standby person their own one-day assignment (`allDays = false` + one AssignmentDay), so pay and billing follow the person who worked. Replacing someone for all remaining days sets the original's status to REPLACED and `replacedById`. |
+| Pay rounding | Each shift's day units and hours are rounded to 2 decimals before multiplying, so stored days × rate = stored amount exactly (e.g. 1 h of an 8 h shift = 0.13 days). |
+| Pay lines | Created once approved attendance exists. If an APPROVED line's amount changes, it goes back to PENDING. PAID lines are never recalculated. |
+| Reliability | As briefed: REPLACED counts against the score (the person didn't work the shift); ABSENT_NOTICE is ignored. |
+| Seed | Re-running updates staff, companies, candidates and jobs in place, resets the demo staff passwords, and rebuilds the schedules of seeded jobs around today. Applications from real (non-sample) people and settings edited in the dashboard are kept. |
 
 ## 4. Key design decisions
 
