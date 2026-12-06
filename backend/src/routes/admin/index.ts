@@ -6,6 +6,7 @@ import { companiesRouter } from './companies.js';
 import { inboxRouter } from './inbox.js';
 import { jobsAdminRouter } from './jobs.js';
 import { overviewRouter } from './overview.js';
+import { schedulingRouter } from './scheduling.js';
 import { staffOptionsRouter } from './staff-options.js';
 
 /** Everything under /api/admin needs a signed-in staff member; each route checks its permission. */
@@ -17,4 +18,5 @@ adminRouter.use(applicationsRouter);
 adminRouter.use(candidatesRouter);
 adminRouter.use(companiesRouter);
 adminRouter.use(inboxRouter);
+adminRouter.use(schedulingRouter);
 adminRouter.use(staffOptionsRouter);

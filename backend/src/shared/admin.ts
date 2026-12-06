@@ -277,3 +277,81 @@ export const contactInput = z.object({
   email,
 });
 export type ContactInput = z.input<typeof contactInput>;
+
+// ── Scheduling ───────────────────────────────────────────────────────────────────────────────
+/** Statuses staff set by hand. REPLACED is set only by "Replace" (with a standby person). */
+export const SETTABLE_ASSIGNMENT_STATUSES = [
+  'OFFERED',
+  'CONFIRMED',
+  'DECLINED',
+  'STANDBY',
+  'CANCELLED',
+  'COMPLETED',
+] as const satisfies readonly AssignmentStatus[];
+
+/** Attendance staff mark by hand (REPLACED comes from "Replace"). */
+export const MARKABLE_ATTENDANCE = [
+  'PRESENT',
+  'LATE',
+  'LEFT_EARLY',
+  'ABSENT_NOTICE',
+  'NO_SHOW',
+] as const satisfies readonly AttendanceStatus[];
+
+export const assignInput = z
+  .object({
+    candidateIds: z.array(id).min(1, 'Choose at least one person').max(50, 'Up to 50 at a time'),
+    allDays: z.boolean(),
+    shiftIds: z.array(id).max(400).default([]),
+    status: z.enum(['OFFERED', 'CONFIRMED', 'STANDBY']).default('OFFERED'),
+    rate: nullable(money('rate')),
+    role: optionalText(100),
+  })
+  .refine((v) => v.allDays || v.shiftIds.length > 0, {
+    path: ['shiftIds'],
+    message: 'Pick the days, or choose all days',
+  });
+export type AssignInput = z.input<typeof assignInput>;
+
+export const assignmentUpdate = z
+  .object({
+    status: z.enum(SETTABLE_ASSIGNMENT_STATUSES),
+    allDays: z.boolean(),
+    shiftIds: z.array(id).max(400),
+    rate: money('rate'),
+    role: optionalText(100),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to change')
+  .refine((v) => v.allDays !== false || (v.shiftIds?.length ?? 0) > 0, {
+    path: ['shiftIds'],
+    message: 'Pick at least one day',
+  });
+
+export const attendanceInput = z
+  .object({
+    assignmentId: id,
+    shiftId: id,
+    status: z.enum(MARKABLE_ATTENDANCE),
+    checkIn: nullable(time),
+    checkOut: nullable(time),
+    note: optionalText(500),
+  })
+  .refine((v) => !(v.checkOut && !v.checkIn), {
+    path: ['checkIn'],
+    message: 'Add the check-in time too',
+  });
+export type AttendanceInput = z.input<typeof attendanceInput>;
+
+export const approveDayInput = z.object({ date: date() });
+export const replaceInput = z.object({ assignmentId: id, shiftId: id, standbyAssignmentId: id });
+export const shiftUpdate = z
+  .object({
+    start: time,
+    end: time,
+    peopleNeeded: z.coerce.number().int('Whole people only').min(0).max(1000),
+    notes: optionalText(500),
+  })
+  .refine((v) => v.start !== v.end, { path: ['end'], message: 'The shift needs some length' });
+export type ShiftUpdate = z.input<typeof shiftUpdate>;
+export const supervisorLinkInput = z.object({ date: date() });

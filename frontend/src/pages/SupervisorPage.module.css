@@ -1,0 +1,86 @@
+.page {
+  min-height: 100vh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.logo {
+  height: 40px;
+  width: auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 3px 6px;
+}
+.head h1,
+.card h1 {
+  font-size: clamp(24px, 6vw, 32px);
+  margin: 0 0 4px;
+}
+.head p {
+  margin: 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+}
+.mut {
+  color: var(--mut);
+  font-size: 14px;
+  margin: 0;
+}
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.people li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  min-height: 52px;
+}
+.people li + li {
+  border-top: 1px solid var(--line);
+}
+.status {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--soft);
+  color: var(--mut);
+}
+.status[data-status='PRESENT'] {
+  background: var(--green-bg);
+  color: var(--green-ink);
+}
+.status[data-status='LATE'],
+.status[data-status='LEFT_EARLY'] {
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+}
+.status[data-status='NO_SHOW'] {
+  background: var(--red-bg);
+  color: var(--red-ink);
+}
+.done {
+  font-weight: 700;
+  color: var(--green-ink);
+  margin: 0;
+}
+.page > :global(.btn) {
+  width: 100%;
+  min-height: 52px;
+}

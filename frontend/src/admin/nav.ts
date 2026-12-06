@@ -13,6 +13,7 @@ export interface AdminNavItem {
 /** Dashboard screens, in sidebar order. Each milestone adds its screens here. */
 export const ADMIN_NAV: AdminNavItem[] = [
   { to: '/admin', label: 'Overview', icon: 'grid', permission: 'overview.view', end: true },
+  { to: '/admin/roster', label: 'Today', icon: 'calendar', permission: 'attendance.mark' },
   { to: '/admin/jobs', label: 'Jobs', icon: 'briefcase', permission: 'jobs.manage' },
   {
     to: '/admin/applications',

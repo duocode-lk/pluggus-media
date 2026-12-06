@@ -10,12 +10,18 @@ import {
 import { JOB_TYPES, PAY_SUFFIX, WORKING_DAYS } from '../../shared/constants';
 import { durationLabel } from '../../shared/duration';
 import { ApplicationsList } from '../applications/ApplicationsList';
+import { AssignTab } from '../schedule/AssignTab';
+import { AttendanceTab } from '../schedule/AttendanceTab';
+import { ScheduleTab } from '../schedule/ScheduleTab';
+import { useAuth } from '../useAuth';
 import { send, useAdminMutation, useAdminQuery } from '../ui/api';
 import { Badge, ConfirmButton, Facts, Loaded, PageHead } from '../ui/parts';
 import { APPLICATION_TONE, JOB_TONE } from '../ui/tones';
 import ui from '../ui/ui.module.css';
 import styles from './Jobs.module.css';
 import type { AdminJob, JobDetail } from './types';
+
+type Tab = 'overview' | 'applicants' | 'schedule' | 'assign' | 'attendance';
 
 const ACTION: Record<JobStatus, string> = {
   DRAFT: 'Back to draft',
@@ -46,7 +52,17 @@ function JobView({ detail }: { detail: JobDetail }) {
   const { job } = detail;
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
-  const tab = search.get('tab') === 'applicants' ? 'applicants' : 'overview';
+  const { can } = useAuth();
+  const tabs: [Tab, string, boolean][] = [
+    ['overview', 'Overview', true],
+    ['applicants', 'Applicants', true],
+    ['schedule', 'Schedule', true],
+    ['assign', 'Assign', can('assignments.manage') && job.status !== 'COMPLETED'],
+    ['attendance', 'Attendance', can('attendance.mark')],
+  ];
+  const allowed = tabs.filter(([, , ok]) => ok).map(([k]) => k);
+  const asked = search.get('tab') as Tab | null;
+  const tab: Tab = asked && allowed.includes(asked) ? asked : 'overview';
   const setStatus = useAdminMutation(
     (status: JobStatus) => send(`/jobs/${job.id}/status`, 'POST', { status }),
     'Job updated',
@@ -99,24 +115,38 @@ function JobView({ detail }: { detail: JobDetail }) {
       </PageHead>
 
       <div className={ui.tabs} role="group" aria-label="Sections">
-        <button
-          type="button"
-          aria-pressed={tab === 'overview'}
-          onClick={() => setSearch({}, { replace: true })}
-        >
-          Overview
-        </button>
-        <button
-          type="button"
-          aria-pressed={tab === 'applicants'}
-          onClick={() => setSearch({ tab: 'applicants' }, { replace: true })}
-        >
-          Applicants <small>{totalApplications}</small>
-        </button>
+        {tabs
+          .filter(([, , ok]) => ok)
+          .map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={tab === k}
+              onClick={() => setSearch(k === 'overview' ? {} : { tab: k }, { replace: true })}
+            >
+              {label}
+              {k === 'applicants' && <small>{totalApplications}</small>}
+            </button>
+          ))}
       </div>
 
       {tab === 'applicants' ? (
         <ApplicationsList jobId={job.id} />
+      ) : tab === 'schedule' ? (
+        <ScheduleTab jobId={job.id} />
+      ) : tab === 'assign' ? (
+        <AssignTab
+          job={{
+            id: job.id,
+            title: job.title,
+            district: job.district,
+            siteAddress: job.siteAddress,
+            payBasis: job.payBasis,
+            hasClient: job.company !== null,
+          }}
+        />
+      ) : tab === 'attendance' ? (
+        <AttendanceTab jobId={job.id} jobTitle={job.title} />
       ) : (
         <div className={ui.grid2}>
           <div>

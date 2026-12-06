@@ -1,6 +1,6 @@
 # Pluggus Media demo: implementation plan
 
-Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–6 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
+Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–7 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
 
 ---
 
@@ -221,5 +221,10 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | Job duration rules moved to `shared/duration.ts` so the dashboard's job preview matches the website | One rule, two places | Milestone 6 |
 | 2026-12-06 | Merging keeps the record you start from; the duplicate's applications, assignments and notes move across, empty fields are filled from it, and it is hidden (`mergedIntoId`). Adding a merged record's number again points at the kept record | Staff decide which record is right | Milestone 6 |
 | 2026-12-06 | "Delete their data" erases the person's details, notes, application messages, CV and photo, and those of any records merged into theirs; shift and pay rows stay without the name. Export gives a JSON file of everything held | PDPA requests; the accounts still add up | Milestone 6 |
+| 2026-12-06 | Clash warnings (same day, overlapping times, outside stated availability) never block adding someone; staff see them and decide | People often agree to extra shifts on the phone | Milestone 7 |
+| 2026-12-06 | Attendance can be marked only up to today. A mark clears any approval; changing an approved mark needs `pay.approve` (owner, manager), and the day is approved again | Pay comes only from approved marks; a coordinator can't change paid hours after the manager signs off | Milestone 7 |
+| 2026-12-06 | REPLACED is set only by "Replace for the day": the person is marked Replaced for that shift and the standby person gets a one-day confirmed assignment at their own rate. Days that already have marks can't be removed from someone | Keeps the swap visible and the pay lines right | Milestone 7 |
+| 2026-12-06 | Supervisor links: random token, only its SHA-256 hash stored; works until 12 noon (Colombo) the day after the shift; the page shows names, roles and marks only, never phone numbers; it is noindex and sends no Referer | The link travels over WhatsApp to someone outside the company | Milestone 7 |
+| 2026-12-06 | One-tap attendance shows as the pressed button, without a toast | A roster of 30 people would otherwise fill the screen with toasts | Milestone 7 |
 | 2026-12-06 | Candidate files open through a 60-second signed link, and every view, export and erase is in the activity log | Files stay private | Milestone 6 |
 | 2026-12-06 | "Create draft job" from a company request makes the company and contact if new and fills pay from Settings; advertising requests can't become jobs | Requests are the main way client work arrives | Milestone 6 |

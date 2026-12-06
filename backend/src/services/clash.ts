@@ -1,5 +1,6 @@
 import type { Availability } from '../generated/prisma/enums.js';
 import { type DateKey, isWeekend, timeToMinutes } from '../lib/dates.js';
+import { shortDate } from './shifts.js';
 
 export interface ShiftSlot {
   shiftId: string;
@@ -63,7 +64,7 @@ export function findClashes(
           date: shift.date,
           shift,
           other,
-          message: `Already working "${other.jobTitle}" ${other.start}–${other.end} on ${shift.date}`,
+          message: `Already working "${other.jobTitle}" ${other.start}–${other.end} on ${shortDate(shift.date)}`,
         });
       }
     }
@@ -72,7 +73,7 @@ export function findClashes(
         kind: 'AVAILABILITY',
         date: shift.date,
         shift,
-        message: `${shift.date} ${shift.start}–${shift.end} is outside their stated availability`,
+        message: `${shortDate(shift.date)} ${shift.start}–${shift.end} is outside their stated availability`,
       });
     }
   }

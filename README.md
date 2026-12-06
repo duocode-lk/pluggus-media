@@ -19,7 +19,17 @@ You need Node.js 24 (see `.nvmrc`), Docker Desktop and Git.
 5. Start the API: `npm run dev` → http://localhost:4000/api/health
 6. In a second terminal: `cd frontend && cp .env.example .env && npm install`
 7. Start the website: `npm run dev` → http://localhost:5173 (the system status page is at `/status`)
-8. Staff dashboard: http://localhost:5173/admin. Sign in as `owner@`, `manager@`, `recruiter@` or `coordinator@demo.pluggus.lk` with your `SEED_PASSWORD`. It has the overview, jobs, applications, candidates, companies, company requests and messages; each role sees only its screens
+8. Staff dashboard: http://localhost:5173/admin. Sign in as `owner@`, `manager@`, `recruiter@` or `coordinator@demo.pluggus.lk` with your `SEED_PASSWORD`. It has the overview, today's roster, jobs (with schedule, assign and attendance tabs), applications, candidates, companies, company requests and messages; each role sees only its screens
+
+### Try it on your phone
+
+The phone must be on the same Wi-Fi as the computer. Find the computer's address with `ipconfig` (IPv4, e.g. `192.168.1.20`), then:
+
+1. `backend/.env`: add `,http://192.168.1.20:5173` to `CORS_ORIGIN`, and set `PUBLIC_SITE_URL=http://192.168.1.20:5173` (supervisor links use it). Restart the API
+2. `frontend/.env`: `VITE_API_URL=http://192.168.1.20:4000`
+3. Start the website with `npm run dev -- --host`, and open `http://192.168.1.20:5173/admin` on the phone. If Windows asks, allow Node.js on private networks
+
+Put both files back when you're done.
 
 ## Checks
 
