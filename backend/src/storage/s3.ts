@@ -7,7 +7,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { contentDisposition, type FileStorage } from './storage.js';
 
-/** Production storage: a private S3-compatible bucket (Railway). Links are presigned. */
+/** Production storage: a private S3-compatible bucket (Cloudflare R2). Links are presigned. */
 export class S3Storage implements FileStorage {
   private readonly client: S3Client;
 

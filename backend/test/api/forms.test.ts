@@ -140,8 +140,8 @@ describe('POST /api/applications', () => {
     expect(res.body.error.fields.cv).toMatch(/PDF, DOC or DOCX/);
   });
 
-  it('rejects a CV over 5 MB', async () => {
-    const big = Buffer.concat([PDF, Buffer.alloc(5 * 1024 * 1024)]);
+  it('rejects a CV over 3 MB', async () => {
+    const big = Buffer.concat([PDF, Buffer.alloc(3 * 1024 * 1024)]);
     const res = await request(app)
       .post('/api/applications')
       .field(
@@ -155,7 +155,7 @@ describe('POST /api/applications', () => {
       )
       .attach('cv', big, { filename: 'cv.pdf', contentType: 'application/pdf' })
       .expect(400);
-    expect(res.body.error.fields.cv).toMatch(/limit is 5 MB/);
+    expect(res.body.error.fields.cv).toMatch(/limit is 3 MB/);
   });
 
   it('needs consent and a Sri Lankan phone number', async () => {

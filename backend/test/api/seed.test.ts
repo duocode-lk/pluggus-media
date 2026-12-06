@@ -9,7 +9,16 @@ const TODAY = '2026-12-06';
 let first: SeedSummary;
 let second: SeedSummary;
 
+/** Other test files share this database; start from empty so the counts are the seed's alone. */
+async function emptyDatabase() {
+  const tables = await prisma.$queryRaw<{ tablename: string }[]>`
+    SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+  const list = tables.map((t) => `"${t.tablename}"`).join(', ');
+  await prisma.$executeRawUnsafe(`TRUNCATE ${list} CASCADE`);
+}
+
 beforeAll(async () => {
+  await emptyDatabase();
   first = await runSeed(prisma, { password: 'test-password-123', today: TODAY });
   second = await runSeed(prisma, { password: 'test-password-123', today: TODAY });
 }, 120_000);

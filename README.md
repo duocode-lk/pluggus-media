@@ -5,7 +5,7 @@ A working demo of the Pluggus Media system: the public website and job board, a 
 | Folder | What it is | Deployed to |
 | --- | --- | --- |
 | `frontend/` | React 18 + TypeScript + Vite website and admin dashboard | Vercel |
-| `backend/` | Express + Prisma API (Node 24) | Railway, with PostgreSQL and a storage bucket |
+| `backend/` | Express + Prisma API (Node 24) | Vercel (as a Vercel Function), with Neon PostgreSQL and a Cloudflare R2 bucket |
 | `docs/` | Plan, requirements, design prototype, deployment guide | — |
 
 ## Run it locally
@@ -56,11 +56,11 @@ GitHub Actions runs all of them on every push (`.github/workflows/ci.yml`).
 | `npm ci` fails with EPERM on `esbuild.exe` | A dev server is still running from that folder. Stop it (Ctrl+C) or use `npm install` instead |
 | "port already in use" on 4000 or 5173 | A dev server is already running in another terminal |
 | The dashboard keeps sending you back to sign in | Your session ended (8 hours, or 7 days with “keep me signed in”), you signed out on another device, or the database was re-seeded. Sign in again |
-| Sign-in says "Too many sign-in attempts" | A safety limit after repeated sign-ins from one address. Wait 15 minutes, or restart the API (`npm run dev`) to clear it locally |
+| Sign-in says "Too many sign-in attempts" | A safety limit after repeated sign-ins from one address. Wait 15 minutes. Locally you can clear it with `docker compose exec db psql -U pluggus pluggus -c 'DELETE FROM "RateLimit"'` |
 | Prisma reports drift or a missing column | `npx prisma migrate reset` (wipes the local database), then `npm run seed` |
 
 ## More
 
 - `docs/PLAN.md`: architecture, decisions and milestones
-- `docs/deploy.md`: deploying to Railway and Vercel
+- `docs/deploy.md`: deploying to Vercel, Neon and Cloudflare R2
 - `CLAUDE.md`: rules for working on this codebase

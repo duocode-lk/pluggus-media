@@ -1,114 +1,126 @@
 # Deploying the demo
 
-The website runs on **Vercel**. The API, the PostgreSQL database and the file bucket (CVs and photos) run on **Railway**. Both deploy automatically from the GitHub repository `duocode-lk/pluggus-media` whenever `main` changes.
+Everything runs on free or low-cost plans:
+
+| Part | Where | What it is |
+| --- | --- | --- |
+| Website (`frontend/`) | **Vercel**, project `pluggus-media` | The static React site |
+| API (`backend/`) | **Vercel**, project `pluggus-media-api` | The Express API, running as one Vercel Function in Singapore |
+| Database | **Neon** (through Vercel) | PostgreSQL, Singapore |
+| CVs and photos | **Cloudflare R2** | A private S3-compatible bucket; staff get 60-second links |
 
 ```
-Browser ──► Vercel: frontend/ (static React site)
+Browser ──► Vercel: pluggus-media (static site)
               │ calls VITE_API_URL
               ▼
-           Railway: backend/ (Express API)
-              ├── Postgres (private network)
-              └── Bucket (private; staff get 60-second signed links)
+           Vercel: pluggus-media-api (one function, region sin1)
+              ├── Neon PostgreSQL (pooled address for the API, direct address for migrations)
+              └── Cloudflare R2 bucket (private, presigned links)
 ```
 
-Each side needs the other's address, so the order matters:
+Both Vercel projects deploy automatically from the GitHub repository `duocode-lk/pluggus-media` whenever `main` changes. Production builds of the API also update the database (migrations) before the new version goes live.
 
-1. Railway: create the database, the bucket and the API service, and get the API's address.
-2. Vercel: deploy the website with the API's address, and get the website's address.
-3. Railway: fill in the API's settings, including the website's address. The API starts.
-4. Railway: add the sample data once.
-5. Check the live demo against the launch checklist.
+You need: a Vercel account signed in with a GitHub account that can see the repository, and a Cloudflare account.
 
-You need accounts on Railway and Vercel, both signed in with a GitHub account that can see the repository.
+## How the API runs on Vercel
 
-## 1. Railway: database, bucket and API address
+You don't need this to deploy; it explains the files involved.
 
-1. In Railway, **New Project → Empty Project**. Rename it `pluggus-media`.
-2. **Create → Database → PostgreSQL.** Railway creates the database and its `DATABASE_URL`.
-3. **Create → Bucket.** Name it `files`. Choose the region closest to Sri Lanka that is offered (it can't be changed later). Open the bucket's **Credentials** tab and note whether it says to use **virtual-hosted** or **path-style** URLs.
-4. **Create → GitHub Repo → `duocode-lk/pluggus-media`.** Rename the new service `api`. Railway starts a first build straight away; it fails because the service isn't set up yet. That's expected.
-5. In the `api` service, **Settings**:
+- `backend/vercel.json` tells Vercel to build with `npm run vercel-build`, run the API in Singapore (`sin1`, next to the database), and send every path to `backend/api/index.js`.
+- `backend/api/index.js` loads the Express app compiled to `backend/dist/`. Locally the API still starts from `src/server.ts` with `npm run dev`.
+- `npm run vercel-build` compiles the API, then, on production builds only, runs `prisma migrate deploy` against Neon's direct address. If a migration fails, the build fails and the previous version stays live. Preview builds (other branches) skip migrations, so they can't change the live database.
+- Vercel rejects requests over 4.5 MB, so uploads are limited to a 3 MB CV and a 1 MB photo.
+- Sign-in and form limits are counted in the database (`RateLimit` table), because Vercel runs many short-lived copies of the API.
 
-   | Setting | Value |
-   | --- | --- |
-   | Source → Root Directory | `/backend` |
-   | Source → Branch | `main` |
-   | Build → Watch Paths | `/backend/**` (website-only changes don't redeploy the API) |
-   | Build → Build Command | `npm run build` |
-   | Deploy → Start Command | `npm start` |
-   | Deploy → Pre-deploy Command | `npx prisma migrate deploy` (updates the database before each new version starts) |
-   | Deploy → Healthcheck Path | `/api/health` (a new version only goes live once it can reach the database) |
-   | Deploy → Restart Policy | On failure |
-   | Networking → Public Networking | **Generate Domain**, target port `8080` (the API listens there once step 3 sets `PORT`). This is the **API address**, e.g. `https://api-production-1234.up.railway.app` |
+## Step 1. Cloudflare R2: the file bucket
 
-   These settings live in the dashboard. Railway's `railway.json` config file is being retired, so the repository doesn't have one.
+1. In the Cloudflare dashboard, open **R2 Object Storage**. The first time, Cloudflare asks you to turn R2 on and may ask for a payment method; the free allowance (10 GB stored) is far more than the demo needs.
+2. **Create bucket.** Name `pluggus-media-files`. Location: **Automatic**, with the location hint **Asia-Pacific**. Leave it private (no public access, no custom domain).
+3. Back on the R2 overview, **Manage API tokens → Create API token**:
+   - Permissions: **Object Read & Write**
+   - Specify bucket: **only `pluggus-media-files`**
+   - TTL: forever
+4. Cloudflare then shows the token's **Access Key ID**, **Secret Access Key** and the **S3 endpoint** (`https://<account id>.r2.cloudflarestorage.com`). Copy them somewhere safe now: the secret is shown only once. They go into Vercel in step 4.
 
-## 2. Vercel: the website
+## Step 2. Vercel: the API project and its database
 
 1. In Vercel, **Add New → Project**, import `duocode-lk/pluggus-media`.
-2. **Root Directory:** `frontend`. Vercel detects Vite (build `npm run build`, output `dist`). Leave those as they are.
-3. **Environment Variables:** `VITE_API_URL` = the API address from step 1.5, without a trailing slash.
-4. **Deploy.** The address it gives you, e.g. `https://pluggus-media.vercel.app`, is the **website address**.
+2. **Project Name:** `pluggus-media-api`. **Root Directory:** `backend`. Framework Preset: **Other** (the build settings come from `backend/vercel.json`).
+3. **Deploy.** This first build fails at the migration step because there's no database yet. That's expected.
+4. In the project, **Storage → Create Database → Neon** (Serverless Postgres). Accept the terms, then:
+   - Region: **Singapore (aws-ap-southeast-1)**
+   - Plan: **Free**
+   - Name: `pluggus-media`
+5. When asked which environments to connect, tick **Production** (Preview and Development are optional). Vercel adds `DATABASE_URL` (pooled, used by the API) and `DATABASE_URL_UNPOOLED` (direct, used by migrations) to the project. You never copy the database password by hand.
+6. Note the API's address: **Settings → Domains** shows `pluggus-media-api.vercel.app` (or a variant if that name was taken). This is the **API address**.
 
-`frontend/vercel.json` already sends every page address to the app (so `/jobs/…` and `/admin` open directly), caches built files for a year and adds security headers. The site's `robots.txt` points search engines at the API's sitemap, and is built from `VITE_API_URL`; if you change that variable, redeploy the website.
+## Step 3. Vercel: the website project
 
-## 3. Railway: the API's settings
+1. **Add New → Project**, import `duocode-lk/pluggus-media` again.
+2. **Project Name:** `pluggus-media`. **Root Directory:** `frontend`. Vercel detects Vite; leave the build settings as they are.
+3. **Environment Variables:** `VITE_API_URL` = `https://<API address>` (no trailing slash).
+4. **Deploy.** Its address, e.g. `https://pluggus-media.vercel.app`, is the **website address**.
 
-In the `api` service, **Variables → Raw Editor**, paste this and fill in the blanks:
+`frontend/vercel.json` already sends every page address to the app (so `/jobs/…` and `/admin` open directly), caches built files for a year and adds security headers. The site's `robots.txt` is built from `VITE_API_URL`; redeploy the website if you change that variable.
 
-```
-NODE_ENV=production
-PORT=8080
-DATABASE_URL=${{Postgres.DATABASE_URL}}
-JWT_SECRET=
-CORS_ORIGIN=https://<website address>
-PUBLIC_SITE_URL=https://<website address>
-PUBLIC_API_URL=https://<API address>
-S3_ENDPOINT=${{files.ENDPOINT}}
-S3_REGION=${{files.REGION}}
-S3_BUCKET=${{files.BUCKET}}
-S3_ACCESS_KEY_ID=${{files.ACCESS_KEY_ID}}
-S3_SECRET_ACCESS_KEY=${{files.SECRET_ACCESS_KEY}}
-S3_FORCE_PATH_STYLE=false
-SEED_PASSWORD=
-FACEBOOK_ENABLED=false
-```
+## Step 4. Vercel: the API's settings
 
-- `JWT_SECRET`: signs staff sign-ins. Make one on your computer with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` and paste it. Don't reuse it anywhere else. Changing it later signs every staff member out.
-- `SEED_PASSWORD`: the password for the four demo staff logins, at least 10 characters. Keep it somewhere safe; you'll give it to the people trying the demo.
-- `${{Postgres.…}}` and `${{files.…}}` copy values from the database and bucket services. If your services have other names, use those names, or pick the values from the autocomplete list.
-- `S3_FORCE_PATH_STYLE=true` only if the bucket's Credentials tab said path-style.
-- No trailing slashes on the addresses.
+In `pluggus-media-api`, **Settings → Environment Variables**. Add each of these for the **Production** environment (tick Preview too if you want preview deployments of the API to work):
 
-Click **Deploy**. The API refuses to start in production if a bucket setting is missing or an address still says `localhost`; the deploy log names the setting. When it's live, open `<API address>/api/health`: it should show `"status":"ok"` with the database `"ok"`.
+| Name | Value |
+| --- | --- |
+| `JWT_SECRET` | A new random secret. Make one with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. Mark it **Sensitive** |
+| `CORS_ORIGIN` | `https://<website address>` |
+| `PUBLIC_SITE_URL` | `https://<website address>` |
+| `PUBLIC_API_URL` | `https://<API address>` |
+| `S3_ENDPOINT` | The R2 S3 endpoint from step 1 |
+| `S3_REGION` | `auto` |
+| `S3_BUCKET` | `pluggus-media-files` |
+| `S3_ACCESS_KEY_ID` | From step 1. Mark it **Sensitive** |
+| `S3_SECRET_ACCESS_KEY` | From step 1. Mark it **Sensitive** |
+| `NODEJS_HELPERS` | `0` (lets Express and the upload handler read request bodies themselves) |
+| `FACEBOOK_ENABLED` | `false` |
 
-## 4. Railway: the sample data (once)
+No trailing slashes on the addresses. `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are already there from step 2. `NODE_ENV` doesn't need setting: on Vercel the API always runs in production mode.
+
+Then **Deployments → the failed deployment → ⋮ → Redeploy**. This time the build log ends with the migrations being applied. Open `https://<API address>/api/health`: it should show `"status":"ok"` and `"database":"ok"`.
+
+The API refuses to start in production if a bucket setting is missing or an address still says `localhost`; the function's log (**Logs** tab) names the setting.
+
+## Step 5. The sample data (once, from your computer)
 
 The seed adds the four staff logins, sample companies, jobs, candidates, shifts and attendance. It only adds obviously fake data (555 phone numbers, "Sample … (Pvt) Ltd").
 
-Easiest, from the dashboard:
+1. In Vercel, **Storage → pluggus-media → `.env.local` tab** (or the Neon console's **Connect** dialog with "Connection pooling" off): copy the value of `DATABASE_URL_UNPOOLED`. It starts with `postgresql://` and its host does **not** contain `-pooler`.
+2. You need the project set up locally as in the README (`npm install` and `backend/.env`). Open a **new** PowerShell window (so these settings don't leak into your normal work), and run:
 
-1. `api` → **Settings → Deploy → Pre-deploy Command**: change it to `npx prisma migrate deploy && npm run seed`.
-2. **Deployments → the latest one → ⋮ → Redeploy.** The pre-deploy log ends with the seed's summary.
-3. Change the pre-deploy command back to `npx prisma migrate deploy`. Running the seed again later resets the sample jobs' shifts and attendance, so don't leave it in.
-4. Optionally remove `SEED_PASSWORD` from the variables; it isn't used after seeding.
+   ```powershell
+   cd "<path to>\pluggus-media\backend"
+   $env:DATABASE_URL = "<the DATABASE_URL_UNPOOLED value>"
+   $env:SEED_PASSWORD = "<a password of 10+ characters for the staff logins>"
+   npm run seed
+   ```
 
-Or with the Railway CLI (needs an SSH key added to Railway): `railway ssh --service api -- npm run seed`.
+3. Close that window. Keep the staff password somewhere safe; you'll give it to the people trying the demo.
 
-## 5. Launch checklist
+Don't run the seed again later: it resets the sample jobs' shifts and attendance.
+
+## Step 6. Launch checklist
 
 Open the website address in a fresh private window.
 
 **Public site**
 - [ ] The home page shows jobs from the API, and the "System status" page (`/status`) says everything is working
 - [ ] Job filters change the address bar; copying a `/jobs/…` link into a new tab opens that job
-- [ ] Applying for a job, joining the team, asking for staff and the contact form each succeed and appear in the dashboard
-- [ ] Sharing a job: `<API address>/api/share/jobs/<job slug>` shows the job's title and the Pluggus picture in a link preview (e.g. paste it into a WhatsApp chat)
+- [ ] Applying for a job (with a CV and a photo), joining the team, asking for staff and the contact form each succeed and appear in the dashboard
+- [ ] A CV over 3 MB is refused with a clear message
+- [ ] Sharing a job: `https://<API address>/api/share/jobs/<job slug>` shows the job's title and the Pluggus picture in a link preview (e.g. paste it into a WhatsApp chat)
 - [ ] Light and dark theme both look right on a phone
 
-**Dashboard** (`/admin`, `owner@demo.pluggus.lk` and the others with your `SEED_PASSWORD`)
+**Dashboard** (`/admin`, `owner@demo.pluggus.lk`, `manager@`, `recruiter@` and `coordinator@demo.pluggus.lk` with your seed password)
 - [ ] All four logins work; the recruiter doesn't see Staff, Activity or Settings
-- [ ] A CV uploaded on the public site opens from the candidate's page in the dashboard, and the link stops working after a minute
+- [ ] A CV uploaded on the public site opens from the candidate's page, and the link stops working after a minute
+- [ ] Eleven wrong passwords in a row get "Too many sign-in attempts", even when tried from two browsers
 - [ ] Today's roster shows shifts, and attendance can be marked on a phone
 - [ ] A supervisor link opens on a phone without signing in, and confirming the list works
 - [ ] A report downloads as CSV and opens in Excel with names intact
@@ -116,24 +128,29 @@ Open the website address in a fresh private window.
 
 **Behind the scenes**
 - [ ] The browser console shows no errors
-- [ ] Railway's `api` logs show no errors; the database and bucket show usage
-- [ ] Pushing a small change to `main` redeploys the website (and the API only if `backend/` changed)
+- [ ] `pluggus-media-api` → **Logs** shows no errors; the R2 bucket lists the uploaded files
+- [ ] Pushing a small change to `main` redeploys the website, and the API too if `backend/` changed
 
-## 6. Later
+The first request after about 5 minutes of no use takes a second or two longer: Neon's free plan pauses the database when idle and wakes it on the next request.
 
-- **Custom domain:** add `demo.pluggusmedia.lk` in Vercel's Domains settings and `api.pluggusmedia.lk` in Railway's, using the DNS records each one shows. Then update `VITE_API_URL` (and redeploy the website) and `CORS_ORIGIN`, `PUBLIC_SITE_URL`, `PUBLIC_API_URL` on Railway.
-- **Backups:** turn on Railway's database backups before anyone relies on the data.
+## Later
+
+- **Custom domain:** add `demo.pluggusmedia.lk` to the website project and `api.pluggusmedia.lk` to the API project (Settings → Domains, then the DNS records Vercel shows). Then update `VITE_API_URL` (and redeploy the website) and `CORS_ORIGIN`, `PUBLIC_SITE_URL`, `PUBLIC_API_URL` on the API (and redeploy it).
+- **Vercel plan:** the free Hobby plan is for personal, non-commercial use. Showing the demo to clients may count as commercial use; check Vercel's fair-use guidelines and move to Pro if needed.
+- **Backups:** Neon's free plan keeps a short restore window. Move to a paid plan before anyone relies on the data.
 - **Real people's data:** the demo holds sample data only. Before real candidates sign up, complete the data-protection items in the system analysis (privacy notice, retention, who can see CVs).
-- **Costs:** both services charge by usage beyond their free or starter allowance. Check current pricing on each provider's site, and set a usage limit in Railway's billing settings.
+- **Costs:** Vercel, Neon and Cloudflare charge only beyond their free allowances. Check current pricing on each provider's site, and set spending limits where offered.
 
 ## If something goes wrong
 
 | Problem | Fix |
 | --- | --- |
-| Railway deploy log: "Invalid environment variables" | The lines below it name each setting that's missing or wrong. Fix it under Variables; Railway redeploys |
-| Railway build log shows a Node version other than 24 | Tell Claude Code; the build needs Node 24 |
-| Pre-deploy fails with "Can't reach database server" | `DATABASE_URL` must be `${{Postgres.DATABASE_URL}}`, and the database service must be running |
-| The website says it can't reach the server, or the browser console shows a CORS error | `CORS_ORIGIN` on Railway must exactly match the website address (https, no trailing slash), and `VITE_API_URL` on Vercel must be the API address. Redeploy the website after changing `VITE_API_URL` |
-| Uploading a CV fails | Check the five `S3_` settings. If the bucket's Credentials tab says path-style, set `S3_FORCE_PATH_STYLE=true` |
-| `/admin` or a job link shows Vercel's 404 page | Vercel's Root Directory must be `frontend`, so that `frontend/vercel.json` is used |
-| Staff are signed out | Sign-ins end after 8 hours (7 days with "keep me signed in"), and when `JWT_SECRET` changes |
+| API build fails at "prisma migrate deploy" | The project has no database yet (step 2.4), or `DATABASE_URL_UNPOOLED` is missing from the Production environment |
+| `/api/health` shows "Invalid environment variables" in the function log | The lines below it name each setting that's missing or wrong. Fix it in Environment Variables, then redeploy |
+| The website says it can't reach the server, or the browser console shows a CORS error | `CORS_ORIGIN` on the API must exactly match the website address (https, no trailing slash), and `VITE_API_URL` on the website must be the API address. Redeploy after changing either |
+| Forms or sign-in fail with a server error, or uploads hang | Check `NODEJS_HELPERS` is `0` on the API project, then redeploy |
+| Uploading a CV fails | Check the five `S3_` settings, and that the R2 token can read and write `pluggus-media-files` |
+| An upload says "Request Entity Too Large" (413) | The files together are over Vercel's 4.5 MB limit. The form's own limits (3 MB CV, 1 MB photo) should prevent this |
+| `/admin` or a job link shows Vercel's 404 page | The website project's Root Directory must be `frontend`, so that `frontend/vercel.json` is used |
+| The seed says "Can't reach database server" | Use `DATABASE_URL_UNPOOLED` (no `-pooler` in the host), and check your internet connection |
+| Staff are signed out | Sign-ins end after 8 hours (7 days with "keep me signed in"), and whenever `JWT_SECRET` changes |

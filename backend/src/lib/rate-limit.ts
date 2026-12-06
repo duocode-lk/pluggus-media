@@ -1,10 +1,21 @@
 import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env.js';
+import { PostgresStore } from './rate-limit-store.js';
 
 const tooMany = (message: string) => ({ error: { code: 'RATE_LIMITED', message } });
 
-const limiter = (windowMinutes: number, limit: number, message: string) =>
+/**
+ * `shared` limits keep their counts in Postgres, so they hold across every copy of the API on
+ * Vercel. The rest count in memory: per copy, which is enough to stop runaway loops.
+ */
+const limiter = (
+  windowMinutes: number,
+  limit: number,
+  message: string,
+  shared?: { name: string },
+) =>
   rateLimit({
+    ...(shared && { store: new PostgresStore(`${shared.name}:`) }),
     windowMs: windowMinutes * 60_000,
     limit,
     standardHeaders: 'draft-8',
@@ -25,10 +36,12 @@ export const formLimiter = limiter(
   60,
   20,
   'Too many submissions from your connection. Please try again in an hour.',
+  { name: 'forms' },
 );
 /** Staff login. */
 export const loginLimiter = limiter(
   15,
   10,
   'Too many sign-in attempts. Please wait 15 minutes and try again.',
+  { name: 'login' },
 );

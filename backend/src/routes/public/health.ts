@@ -3,7 +3,7 @@ import { prisma } from '../../db.js';
 
 export const healthRouter = Router();
 
-/** Liveness + database check, used by Railway and the frontend status line. */
+/** Liveness + database check, used by the frontend status line and uptime checks. */
 healthRouter.get('/health', async (_req, res) => {
   const started = Date.now();
   try {

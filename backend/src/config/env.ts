@@ -6,7 +6,10 @@ const bool = z
   .transform((v) => v === 'true' || v === '1');
 
 const schema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // Vercel sets VERCEL=1, so a deployment (production or preview) never runs in development mode.
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default(process.env.VERCEL ? 'production' : 'development'),
   PORT: z.coerce.number().int().positive().default(4000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
@@ -23,7 +26,7 @@ const schema = z.object({
   S3_BUCKET: z.string().optional(),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
-  /** Only for buckets whose credentials say "path-style". New Railway buckets are virtual-hosted. */
+  /** Most S3-compatible stores (Cloudflare R2, AWS) work without it; set true if one needs path-style URLs. */
   S3_FORCE_PATH_STYLE: bool,
   FACEBOOK_ENABLED: bool,
 });
@@ -44,7 +47,7 @@ const production = schema.superRefine((e, ctx) => {
   const problem = (path: string, message: string) =>
     ctx.addIssue({ code: 'custom', path: [path], message });
   for (const key of REQUIRED_IN_PRODUCTION) {
-    if (!e[key]) problem(key, 'required in production (the Railway bucket credentials)');
+    if (!e[key]) problem(key, 'required in production (the Cloudflare R2 bucket settings)');
   }
   for (const key of ['CORS_ORIGIN', 'PUBLIC_SITE_URL', 'PUBLIC_API_URL'] as const) {
     const value = e[key];

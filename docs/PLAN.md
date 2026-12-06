@@ -14,15 +14,19 @@ pluggus-media/
 ├─ docs/  PLAN.md  requirements.md  deploy.md  prompts.md  design/
 ├─ backend/
 │  ├─ package.json  tsconfig.json  eslint.config.js  .prettierrc  vitest.config.ts
-│  ├─ prisma.config.ts             Prisma 7 config (schema path, seed command)
+│  ├─ vercel.json                  Vercel project: build (migrations on production builds), all paths → api/
+│  ├─ api/index.js                 Vercel Function entry: the compiled Express app
+│  ├─ public/robots.txt            the API domain's only static file
+│  ├─ scripts/                     shared-code sync/check, migrate-on-deploy
+│  ├─ prisma.config.ts             Prisma 7 config (schema path, seed command, direct URL for migrations)
 │  ├─ .env.example
 │  ├─ prisma/  schema.prisma  migrations/  seed.ts  seed-data/*.ts
 │  ├─ uploads/                     dev-only private files (git-ignored)
 │  ├─ src/
-│  │  ├─ server.ts                 reads PORT, starts app
+│  │  ├─ server.ts                 reads PORT, starts app (local development and tests)
 │  │  ├─ app.ts                    express app: helmet, cors, pino-http, routers, error handler
 │  │  ├─ config/env.ts             zod-validated environment (fails fast on missing vars)
-│  │  ├─ db.ts                     Prisma client with @prisma/adapter-pg
+│  │  ├─ db.ts                     Prisma client with @prisma/adapter-pg over a pg pool (Neon pooled URL on Vercel)
 │  │  ├─ lib/                      errors, pagination, phone, money, dates (Asia/Colombo), slug, csv, logger
 │  │  ├─ shared/schemas.ts         zod schemas for public forms (identical copy in frontend, CI checks it)
 │  │  ├─ auth/                     jwt, password, requireAuth, permissions map, requirePermission
@@ -59,7 +63,7 @@ Checked against npm today (6 Dec 2026). Pinned with `^` to these versions.
 
 | Area | Package | Version | Note |
 | --- | --- | --- | --- |
-| Runtime | Node.js | **24 LTS** (see question 1) | `.nvmrc` + `engines` so Railway uses it |
+| Runtime | Node.js | **24 LTS** (see question 1) | `.nvmrc` + `engines` so Vercel and CI use it |
 | Frontend | react, react-dom | 18.3.1 | as briefed (React 19 exists; not used) |
 | | react-router | 7.18.x | switched from v6 (open advisories) on 6 Dec 2026; v8 needs React 19 |
 | | @tanstack/react-query | 5.108.x | |
@@ -72,7 +76,7 @@ Checked against npm today (6 Dec 2026). Pinned with `^` to these versions.
 | | jsonwebtoken / bcrypt | 9.0.x / 6.0.x | bcrypt cost 12 |
 | | multer | 2.5.x | memory storage, size limits |
 | | file-type | 22.3.x | magic-byte checks (needs Node 22+) |
-| | @aws-sdk/client-s3, s3-request-presigner | 3.11xx | Railway bucket |
+| | @aws-sdk/client-s3, s3-request-presigner | 3.11xx | Cloudflare R2 bucket (S3-compatible) |
 | | pino / pino-http | 10.4.x / 11.0.x | |
 | | helmet / cors / express-rate-limit | 8.3.x / 2.8.x / 8.7.x | |
 | | date-fns + @date-fns/tz | 4.4.x / 1.5.x | Asia/Colombo dates |
@@ -125,7 +129,7 @@ Dates: timestamps stored in UTC; shift dates as plain `DATE`; "today" and all da
 
 ## 4. Key design decisions
 
-1. **Staff auth: `Authorization: Bearer` header, not cookies.** Vercel (`*.vercel.app`) and Railway (`*.up.railway.app`) are different sites, so a cookie set by the API is a third-party cookie, which Safari and Chrome increasingly block. Proxying the API through a Vercel rewrite would fix that, but Vercel's proxy limits request bodies, which would break 5 MB CV uploads. So: a signed JWT (8 hours; 7 days with "remember me") kept in `sessionStorage` (or `localStorage` with remember me), sent as a header. Expiry means re-login. `tokenVersion` revokes tokens on logout, password reset and deactivation. XSS risk is reduced by React's escaping, a strict Content-Security-Policy on the API, and no `dangerouslySetInnerHTML` except for the sanitised privacy text.
+1. **Staff auth: `Authorization: Bearer` header, not cookies.** The website and the API are separate Vercel projects on different `*.vercel.app` hosts (originally Railway's `*.up.railway.app`), so they are different sites, so a cookie set by the API is a third-party cookie, which Safari and Chrome increasingly block. Proxying the API through a Vercel rewrite would fix that, but Vercel's proxy limits request bodies, which would break 5 MB CV uploads. So: a signed JWT (8 hours; 7 days with "remember me") kept in `sessionStorage` (or `localStorage` with remember me), sent as a header. Expiry means re-login. `tokenVersion` revokes tokens on logout, password reset and deactivation. XSS risk is reduced by React's escaping, a strict Content-Security-Policy on the API, and no `dangerouslySetInnerHTML` except for the sanitised privacy text.
 2. **Permissions:** one map in `auth/permissions.ts` (e.g. `jobs.manage`, `applications.manage`, `attendance.mark`, `pay.approve`, `requests.read`, `requests.manage`, `reports.all`, `reports.ownJobs`, `staff.manage`, `activity.read`, `settings.manage`) mirroring the brief's table. `requirePermission()` on every admin route; the same map is copied to the frontend (CI checks they match) to hide menus and buttons. "Own jobs" for coordinator reports = jobs where `ownerId` is them.
 3. **Activity log:** a helper `withActivity(tx, staff, entity, id, action, before, after)` called inside the same transaction as each change.
 4. **Files:** multer memory → `file-type` magic-byte check → random key (`cv/<uuid>.pdf`) → `LocalStorage` (dev, `backend/uploads/`) or `S3Storage` (prod, when `S3_BUCKET` is set). Staff call `GET /api/admin/candidates/:id/files/:kind` and get a URL valid for 60 seconds: an S3 presigned URL in production, an HMAC-signed local URL in development.
@@ -136,7 +140,7 @@ Dates: timestamps stored in UTC; shift dates as plain `DATE`; "today" and all da
 9. **Routes vs. one page:** the home page keeps every section in one scroll with active-section highlighting, as in the prototype. The nav links go to the dedicated routes (`/about`, `/jobs`, …); on those routes the current route is highlighted instead.
 10. **Apply flow:** job cards' "Apply" opens the prototype's modal; `/jobs/:slug` shows the same form inline.
 11. **Tests and database:** API tests run against a separate database `pluggus_test` (reset with `prisma migrate reset --force` before the run); CI uses a Postgres service container.
-12. **Rate limiting:** `app.set('trust proxy', 1)` for Railway; tight limits on login (5/min/IP) and public forms (20/hour/IP), looser on public GETs.
+12. **Rate limiting:** `app.set('trust proxy', 1)` for Vercel's proxy; sign-in (10 per 15 min per IP) and public forms (20 per hour per IP) are counted in Postgres so the limits hold across Vercel's many function copies; public GETs have a looser per-copy limit in memory.
 
 ## 5. Milestones
 
@@ -153,7 +157,7 @@ Each ends with: lint, type check, tests, both production builds, a short summary
 | 7 | Scheduling | Shift generation in the job form, schedule grid, assign screen with clash warnings and standby, WhatsApp offer text, attendance tab, today's roster (one-thumb at 390 px), supervisor link. **⏸ CHECKPOINT** |
 | 8 | Money and admin | Pay & billing tab, reports with CSV, staff management, activity log, settings |
 | 9 | Hardening | Accessibility pass, code splitting, image sizes, error boundaries, 4 Playwright smoke tests |
-| 10 | Deployment | `vercel.json`, Railway config, `docs/deploy.md` update, launch checklist; guided deployment one step at a time. **⏸ CHECKPOINT** before each Railway/Vercel step |
+| 10 | Deployment | Website and API on Vercel (API as a Vercel Function), Neon PostgreSQL, Cloudflare R2 for files; `docs/deploy.md`, launch checklist; guided deployment one step at a time. **⏸ CHECKPOINT** before each Vercel/Neon/Cloudflare step |
 
 ## 6. Seed data rules
 
@@ -169,7 +173,7 @@ Phones `+9477555xxxx` style (555 pattern), emails `@example.com`, companies "Sam
 2. **TypeScript 6 instead of 7.** TypeScript 7 is the newest, but ESLint's TypeScript plugin doesn't support it yet. I'll use 6.0 unless you object.
 3. **Docker Desktop running** when milestone 1 starts (Docker 29 is installed).
 4. **Real contact details** (WhatsApp number, phone, email, social links, privacy text) whenever you have them. Until then I'll use the prototype's placeholders, editable in Settings.
-5. Later, for milestone 10: GitHub, Railway and Vercel accounts.
+5. Later, for milestone 10: GitHub, Vercel, Neon and Cloudflare (R2) accounts.
 
 ## 9. Differences between the brief and the existing docs (following the brief)
 
@@ -242,3 +246,8 @@ Newest last. Add a row whenever a decision changes the stack, the data model or 
 | 2026-12-06 | Railway build, start, pre-deploy (`prisma migrate deploy`) and health-check settings are set in the dashboard, not in a `railway.json` | Railway is retiring `railway.json` (new services can't use it; existing ones stop on 1 Jan 2027) | Milestone 10 |
 | 2026-12-06 | In production the API won't start without the bucket settings, with a `localhost` address, or with the example sign-in secret. Bucket addresses are virtual-hosted unless `S3_FORCE_PATH_STYLE=true` | Files saved to Railway's disk would vanish on the next deploy; new Railway buckets use virtual-hosted addresses | Milestone 10 |
 | 2026-12-06 | The live demo is seeded once, through a one-time pre-deploy command | No CLI or SSH key needed; seeding again would reset the sample shifts and attendance | Milestone 10 |
+| 2026-12-06 | Hosting moves from Railway to **Vercel** (website and API, two projects from one repository), **Neon** PostgreSQL and **Cloudflare R2** for files. Replaces the Railway rows above | The Railway trial ended. Vercel runs the existing Express app as one function with no route changes; R2 is S3-compatible, so the storage code is unchanged | Milestone 10 |
+| 2026-12-06 | The API runs on Vercel through `backend/api/index.js`, which loads the app compiled to `dist/`; `backend/vercel.json` sends every path to it. Migrations run at the end of production builds (a failed migration fails the build, so the old version stays live); preview builds skip them. The API connects through Neon's pooled address; migrations use the direct one (`DATABASE_URL_UNPOOLED`) | Same behaviour as Railway's pre-deploy step; a test branch can never change the live database | Milestone 10 |
+| 2026-12-06 | Upload limits lowered to CV 3 MB and photo 1 MB (were 5 MB and 3 MB, as in requirements.md) | Vercel rejects requests over 4.5 MB, and an application sends both files in one request | Milestone 10 |
+| 2026-12-06 | Sign-in and public-form rate limits are counted in a `RateLimit` table in Postgres | On Vercel each function copy has its own memory, so in-memory counts would let someone try far more passwords | Milestone 10 |
+| 2026-12-06 | The live demo is seeded once from a computer against Neon's direct address | Neon accepts outside connections, so no extra tooling is needed; seeding again resets the sample shifts and attendance | Milestone 10 |

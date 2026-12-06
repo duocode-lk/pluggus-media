@@ -3,12 +3,13 @@ import { parseEnv } from '../../src/config/env.js';
 
 const live = {
   NODE_ENV: 'production',
-  DATABASE_URL: 'postgresql://u:p@postgres.railway.internal:5432/railway',
+  DATABASE_URL:
+    'postgresql://u:p@ep-sample-123-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require',
   JWT_SECRET: 'a'.repeat(48),
   CORS_ORIGIN: 'https://pluggus-demo.vercel.app',
   PUBLIC_SITE_URL: 'https://pluggus-demo.vercel.app',
-  PUBLIC_API_URL: 'https://pluggus-api.up.railway.app',
-  S3_ENDPOINT: 'https://t3.storageapi.dev',
+  PUBLIC_API_URL: 'https://pluggus-media-api.vercel.app',
+  S3_ENDPOINT: 'https://0123456789abcdef.r2.cloudflarestorage.com',
   S3_BUCKET: 'pluggus-files-abc123',
   S3_ACCESS_KEY_ID: 'key',
   S3_SECRET_ACCESS_KEY: 'secret',

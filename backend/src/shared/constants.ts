@@ -119,23 +119,26 @@ export const SENDER_TYPES = {
 } as const;
 export type SenderType = keyof typeof SENDER_TYPES;
 
-/** Upload limits. Types are checked again on the server from the file's contents. */
+/**
+ * Upload limits. Types are checked again on the server from the file's contents. A CV and a photo
+ * together must stay under Vercel's 4.5 MB request limit.
+ */
 export const UPLOADS = {
   cv: {
-    maxBytes: 5 * 1024 * 1024,
+    maxBytes: 3 * 1024 * 1024,
     mimeTypes: [
       'application/pdf',
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ],
     extensions: ['.pdf', '.doc', '.docx'],
-    label: 'PDF, DOC or DOCX, up to 5 MB',
+    label: 'PDF, DOC or DOCX, up to 3 MB',
   },
   photo: {
-    maxBytes: 3 * 1024 * 1024,
+    maxBytes: 1 * 1024 * 1024,
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     extensions: ['.jpg', '.jpeg', '.png', '.webp'],
-    label: 'JPG, PNG or WebP, up to 3 MB',
+    label: 'JPG, PNG or WebP, up to 1 MB',
   },
 } as const;
 export type UploadKind = keyof typeof UPLOADS;

@@ -7,13 +7,13 @@ Read these before starting any task:
 - `docs/requirements.md` — what to build, data model, API list, milestones and acceptance checks
 - `docs/design/design-notes.md` — colours, fonts, components
 - `docs/design/prototype.html` — the approved look of the public site (open it in a browser). Match it.
-- `docs/deploy.md` — how it is deployed (Vercel + Railway)
+- `docs/deploy.md` — how it is deployed (Vercel + Neon + Cloudflare R2)
 
 ## Stack (do not change without asking)
 - `frontend/` — React 18 + TypeScript + Vite, React Router 7 (`react-router` package, library mode), plain CSS modules or one global stylesheet ported from the prototype (no UI kit). Deployed to **Vercel** as a static single-page app.
-- `backend/` — Node 24 LTS, TypeScript, Express, Prisma ORM, PostgreSQL, zod for validation, JWT auth for staff, bcrypt for passwords. Deployed to **Railway**.
-- Database — PostgreSQL on **Railway**.
-- File uploads (CVs, photos) — S3-compatible storage (a Railway bucket) via `@aws-sdk/client-s3`; local `./uploads` folder in development.
+- `backend/` — Node 24 LTS, TypeScript, Express, Prisma ORM, PostgreSQL, zod for validation, JWT auth for staff, bcrypt for passwords. Deployed to **Vercel** as one Vercel Function (`backend/api/index.js` loads the compiled Express app; `backend/vercel.json`).
+- Database — PostgreSQL on **Neon** (pooled `DATABASE_URL` for the API, direct `DATABASE_URL_UNPOOLED` for migrations).
+- File uploads (CVs, photos) — S3-compatible storage (a **Cloudflare R2** bucket) via `@aws-sdk/client-s3`; local `./uploads` folder in development. Vercel rejects requests over 4.5 MB, so keep a form's files together under that.
 - Package manager: npm. Each app has its own `package.json`; there is no shared workspace.
 
 ## Commands

@@ -19,7 +19,7 @@ import { shareRouter } from './routes/public/share.js';
 
 export function createApp() {
   const app = express();
-  app.set('trust proxy', 1); // Railway sits behind one proxy; needed for correct client IPs.
+  app.set('trust proxy', 1); // Vercel sits in front as one proxy; needed for correct client IPs.
   app.disable('x-powered-by');
 
   app.use(helmet());

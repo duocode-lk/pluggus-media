@@ -621,3 +621,13 @@ model ActivityLog {
   @@index([staffUserId])
   @@index([createdAt])
 }
+
+/// Request counts for the sign-in and form limits, shared by every copy of the API that Vercel runs.
+/// Rows whose window has ended are deleted now and then.
+model RateLimit {
+  key     String   @id
+  hits    Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}
