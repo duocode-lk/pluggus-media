@@ -34,7 +34,14 @@ export interface PublicJobDetail extends PublicJob {
 }
 
 export interface PublicSettings {
-  contact: { phone: string; whatsapp: string; email: string; officeHours: string; address: string };
+  contact: {
+    phone: string;
+    jobsPhone: string;
+    whatsapp: string;
+    email: string;
+    officeHours: string;
+    address: string;
+  };
   social: { facebook?: string; instagram?: string; tiktok?: string; linkedin?: string };
   privacyNotice: { updated: string; text: string };
 }

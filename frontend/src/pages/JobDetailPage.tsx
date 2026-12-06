@@ -2,7 +2,15 @@ import { Link, useParams } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { ApplyForm } from '../forms/ApplyForm';
 import { JobGrid } from '../jobs/JobGrid';
-import { durationLabel, longDate, payLabel, timeRange, typeLabel, whenLabel } from '../lib/format';
+import {
+  durationLabel,
+  formatPhone,
+  longDate,
+  payLabel,
+  timeRange,
+  typeLabel,
+  whenLabel,
+} from '../lib/format';
 import { useJob, useSettings } from '../lib/queries';
 import { useSeo } from '../lib/seo';
 import { jobEnquiry, waLink } from '../lib/whatsapp';
@@ -71,6 +79,7 @@ export function JobDetailPage() {
   ];
   const pageUrl = `${window.location.origin}/jobs/${job.slug}`;
   const whatsapp = settings?.contact.whatsapp;
+  const jobsPhone = settings?.contact.jobsPhone;
 
   return (
     <>
@@ -113,6 +122,11 @@ export function JobDetailPage() {
               </>
             )}
             <div className={styles.share}>
+              {jobsPhone && (
+                <a className="btn" href={`tel:${jobsPhone}`}>
+                  <Icon name="phone" size={18} /> Call {formatPhone(jobsPhone)}
+                </a>
+              )}
               {whatsapp && (
                 <a
                   className="btn wa"

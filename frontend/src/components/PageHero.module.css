@@ -11,6 +11,11 @@
   max-width: 20ch;
   margin-top: 16px;
 }
+.lede a {
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .pill {
   display: inline-flex;
   background: #ffffff14;

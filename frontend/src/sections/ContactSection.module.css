@@ -9,6 +9,10 @@
   gap: 12px;
   margin-top: 28px;
 }
+/* An odd card out fills the last row. */
+.cc:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .cc {
   display: flex;
   flex-direction: column;

@@ -97,12 +97,20 @@ export async function runSeed(prisma: PrismaClient, options: SeedOptions): Promi
   log(`Staff: ${STAFF.map((s) => s.email).join(', ')}`);
 
   // 2. Settings — only filled in when missing, so edits made in the dashboard survive a re-seed.
+  //    Fields added to a setting later are filled in too, keeping the values already there.
   for (const [key, value] of Object.entries(SETTINGS)) {
-    await prisma.setting.upsert({
-      where: { key },
-      create: { key, value: value as Prisma.InputJsonValue },
-      update: {},
-    });
+    const existing = await prisma.setting.findUnique({ where: { key } });
+    if (!existing) {
+      await prisma.setting.create({ data: { key, value: value as Prisma.InputJsonValue } });
+    } else if (isRecord(existing.value) && isRecord(value)) {
+      const missing = Object.keys(value).filter((k) => !(k in (existing.value as object)));
+      if (missing.length > 0) {
+        await prisma.setting.update({
+          where: { key },
+          data: { value: { ...value, ...existing.value } as Prisma.InputJsonValue },
+        });
+      }
+    }
   }
 
   // 3. Companies and their contacts.
@@ -683,4 +691,8 @@ async function seedApplications(
       },
     });
   }
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
 }

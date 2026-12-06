@@ -625,6 +625,8 @@ export const EXPERIENCE = [
 export const SETTINGS: Record<string, unknown> = {
   contact: {
     phone: '+94115550100',
+    // Pluggus Media's real job-vacancy line, given by the owner (not a sample number).
+    jobsPhone: '+94783379901',
     whatsapp: '+94775550100',
     email: 'hello@example.com',
     officeHours: 'Mon – Sat, 9 am – 6 pm',

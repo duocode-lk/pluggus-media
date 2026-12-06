@@ -145,4 +145,22 @@ describe('seed', () => {
       expect(line.status).toBe('PAID');
     }
   });
+
+  it('fills in new setting fields on a re-seed but keeps edited values', async () => {
+    await prisma.setting.update({
+      where: { key: 'contact' },
+      data: {
+        value: {
+          phone: '+94115559999',
+          whatsapp: '+94775550100',
+          email: 'x@example.com',
+          officeHours: '',
+          address: '',
+        },
+      },
+    });
+    await runSeed(prisma, { password: 'test-password-123', today: TODAY });
+    const contact = (await prisma.setting.findUniqueOrThrow({ where: { key: 'contact' } })).value;
+    expect(contact).toMatchObject({ phone: '+94115559999', jobsPhone: '+94783379901' });
+  }, 120_000);
 });

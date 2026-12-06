@@ -6,6 +6,8 @@ export const PUBLIC_SETTING_KEYS = ['contact', 'social', 'privacyNotice'] as con
 
 export const contactSetting = z.object({
   phone: z.string(),
+  /** Line for job vacancy questions, shown on the job board and job pages. */
+  jobsPhone: z.string().default(''),
   whatsapp: z.string(),
   email: z.string(),
   officeHours: z.string(),
@@ -27,7 +29,14 @@ export const publicSettings = z.object({
 export type PublicSettings = z.infer<typeof publicSettings>;
 
 const FALLBACK: PublicSettings = {
-  contact: { phone: '', whatsapp: '', email: '', officeHours: '', address: 'Sri Lanka' },
+  contact: {
+    phone: '',
+    jobsPhone: '',
+    whatsapp: '',
+    email: '',
+    officeHours: '',
+    address: 'Sri Lanka',
+  },
   social: {},
   privacyNotice: { updated: '', text: 'The privacy notice has not been published yet.' },
 };

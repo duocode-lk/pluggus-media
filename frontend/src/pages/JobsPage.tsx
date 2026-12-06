@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { formatPhone } from '../lib/format';
 import { PageHero } from '../components/PageHero';
 import { JobGrid } from '../jobs/JobGrid';
 import { Pagination } from '../jobs/Pagination';
@@ -23,6 +24,7 @@ export function JobsPage() {
   const get = (k: string) => params.get(k) ?? '';
   const [keyword, setKeyword] = useState(get('q'));
   const { data: settings } = useSettings();
+  const jobsPhone = settings?.contact.jobsPhone;
   const apply = useApplyDialog();
 
   const query: JobQuery = {
@@ -66,7 +68,14 @@ export function JobsPage() {
     <>
       <PageHero eyebrow="Job board" title="Find your next job">
         Shifts from one day to one month, promotions, events and permanent roles. Apply here, or ask
-        about any job on WhatsApp.
+        about any job on WhatsApp
+        {jobsPhone ? (
+          <>
+            {' '}
+            or call <a href={`tel:${jobsPhone}`}>{formatPhone(jobsPhone)}</a>
+          </>
+        ) : null}
+        .
       </PageHero>
       <section className="band" style={{ paddingTop: 'clamp(32px, 5vw, 56px)' }}>
         <div className={`wrap ${styles.board}`}>

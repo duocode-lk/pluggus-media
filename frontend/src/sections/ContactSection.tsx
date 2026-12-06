@@ -50,6 +50,12 @@ export function ContactSection({ level = 2 }: { level?: 1 | 2 }) {
                   <b>{formatPhone(c.phone)}</b>
                 </a>
               )}
+              {c.jobsPhone && (
+                <a className={styles.cc} href={`tel:${c.jobsPhone}`}>
+                  <span>Job vacancies</span>
+                  <b>{formatPhone(c.jobsPhone)}</b>
+                </a>
+              )}
               {c.email && (
                 <a className={styles.cc} href={`mailto:${c.email}`}>
                   <span>Email</span>

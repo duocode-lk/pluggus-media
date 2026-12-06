@@ -47,6 +47,7 @@ export const sampleJob = (over: Partial<PublicJobDetail> = {}): PublicJobDetail 
 export const sampleSettings = (over: Partial<PublicSettings> = {}): PublicSettings => ({
   contact: {
     phone: '+94775550000',
+    jobsPhone: '+94783379901',
     whatsapp: '+94775550000',
     email: 'hello@example.lk',
     officeHours: 'Mon–Fri 9–5',

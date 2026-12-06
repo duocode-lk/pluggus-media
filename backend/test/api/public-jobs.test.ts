@@ -140,6 +140,7 @@ describe('GET /api/meta and /api/settings/public', () => {
   it('returns contact details but never internal settings', async () => {
     const res = await request(app).get('/api/settings/public').expect(200);
     expect(res.body.contact.whatsapp).toMatch(/^\+94/);
+    expect(res.body.contact.jobsPhone).toBe('+94783379901');
     expect(res.body.privacyNotice.text).toContain('Personal Data Protection Act');
     expect(res.body).not.toHaveProperty('payDefaults');
     expect(res.body).not.toHaveProperty('facebookPage');

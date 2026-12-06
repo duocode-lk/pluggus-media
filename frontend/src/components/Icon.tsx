@@ -2,6 +2,9 @@ import type { SVGProps } from 'react';
 
 /** Line icons from the prototype. Decorative unless given a title. */
 const PATHS = {
+  phone: (
+    <path d="M6.6 3.5h3l1.4 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" />
+  ),
   search: (
     <>
       <circle cx="11" cy="11" r="6.5" />
