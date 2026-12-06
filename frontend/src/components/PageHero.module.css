@@ -1,0 +1,28 @@
+.hero {
+  background:
+    radial-gradient(90% 120% at 90% 0%, #2a6fd6 0%, transparent 55%),
+    linear-gradient(140deg, #121650 0%, #161b5e 50%, #1d3f9e 100%);
+  color: #fff;
+  padding: clamp(44px, 6vw, 80px) 0 clamp(40px, 5vw, 64px);
+}
+.hero h1 {
+  font-size: clamp(34px, 5vw, 58px);
+  font-weight: 800;
+  max-width: 20ch;
+  margin-top: 16px;
+}
+.pill {
+  display: inline-flex;
+  background: #ffffff14;
+  border: 1px solid #ffffff2e;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: #dfe6ff;
+}
+.lede.lede {
+  color: #cfd8ff;
+  font-size: 18.5px;
+  max-width: 62ch;
+  margin-top: 16px;
+}

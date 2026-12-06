@@ -1,0 +1,17 @@
+.photo {
+  display: flex;
+  align-items: start;
+  gap: 14px;
+}
+.photo img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--soft);
+  flex: none;
+  margin-top: 26px;
+}
+.photoField {
+  flex: 1;
+}

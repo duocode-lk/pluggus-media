@@ -17,7 +17,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed": "tsx --env-file-if-exists=.env prisma/seed.ts"
+    "seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "check:shared": "node scripts/shared.mjs check",
+    "sync:shared": "node scripts/shared.mjs sync"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1185.0",

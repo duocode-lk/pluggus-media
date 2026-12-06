@@ -1,0 +1,220 @@
+.hero {
+  position: relative;
+  background:
+    radial-gradient(120% 90% at 85% 30%, #2a6fd6 0%, transparent 55%),
+    linear-gradient(140deg, #121650 0%, #161b5e 45%, #1d3f9e 100%);
+  color: #fff;
+  padding: clamp(48px, 7vw, 96px) 0 150px;
+  overflow: hidden;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff14;
+  border: 1px solid #ffffff2e;
+  border-radius: 999px;
+  padding: 6px 14px 6px 8px;
+  font-size: 14px;
+  color: #dfe6ff;
+}
+.pill b {
+  white-space: nowrap;
+  background: var(--orange);
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.hero h1 {
+  font-size: clamp(42px, 6vw, 74px);
+  font-weight: 800;
+  margin-top: 22px;
+  max-width: 12ch;
+}
+.hero h1 span {
+  display: block;
+}
+.lede.lede {
+  color: #cfd8ff;
+  font-size: 19px;
+}
+.finder {
+  margin-top: 30px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 6px;
+  box-shadow: 0 20px 50px -20px #00000080;
+}
+.finder input,
+.finder select {
+  border: 0;
+  background: #f4f6fc;
+  border-radius: 14px;
+  min-height: 52px;
+  padding: 0 14px;
+  font: 16px var(--font-body);
+  color: #0f1336;
+  width: 100%;
+  color-scheme: light;
+}
+.finder input::placeholder {
+  color: #6b7194;
+}
+.finder input:focus,
+.finder select:focus {
+  box-shadow: 0 0 0 3px #1f5fbf55;
+}
+.finder :global(.btn) {
+  min-height: 52px;
+  border-radius: 14px;
+}
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.quick a {
+  border: 1px solid #ffffff40;
+  color: #e6ebff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: 500 14px var(--font-body);
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.quick a:hover {
+  background: #ffffff14;
+}
+.dial {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 520px;
+  justify-self: center;
+}
+.compass {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 30px 40px #05082a80);
+}
+.needle {
+  transform-origin: 260px 260px;
+  animation: sway 6s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+.chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fffffff2;
+  color: #0f1336;
+  border-radius: 16px;
+  padding: 10px 14px 10px 10px;
+  box-shadow: 0 14px 30px -12px #00000080;
+  font-size: 14px;
+  line-height: 1.3;
+  max-width: 240px;
+  text-decoration: none;
+  transition: transform 0.18s;
+}
+.chip:hover {
+  transform: translateY(-2px);
+}
+.chip i {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #fff1e6;
+  color: var(--orange);
+}
+.chip b {
+  display: block;
+  font-weight: 700;
+}
+.chip span span {
+  color: #555b7c;
+  font-size: 13px;
+}
+.chip0 {
+  top: 6%;
+  left: -4%;
+}
+.chip1 {
+  top: 44%;
+  right: -6%;
+}
+.chip2 {
+  bottom: 6%;
+  left: 4%;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .dial {
+    max-width: 420px;
+  }
+  .chip0 {
+    left: 0;
+  }
+  .chip1 {
+    right: 0;
+  }
+  .hero {
+    padding-bottom: 130px;
+  }
+}
+@media (max-width: 640px) {
+  .finder {
+    grid-template-columns: 1fr 1fr;
+  }
+  .finder > :first-child,
+  .finder :global(.btn) {
+    grid-column: 1 / -1;
+  }
+  .chip {
+    font-size: 13px;
+    max-width: 200px;
+    padding: 8px 12px 8px 8px;
+  }
+  .chip i {
+    width: 30px;
+    height: 30px;
+  }
+  .chip1 {
+    top: 40%;
+  }
+  .chip2 {
+    display: none;
+  }
+  .pill {
+    font-size: 13px;
+  }
+}

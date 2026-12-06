@@ -1,0 +1,40 @@
+.join {
+  background: linear-gradient(150deg, #161b5e 0%, #1d3f9e 60%, #1f5fbf 100%);
+  color: #fff;
+}
+.lede.lede {
+  color: #d3dbff;
+}
+.perks {
+  display: grid;
+  gap: 12px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.perk {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  background: #ffffff12;
+  border: 1px solid #ffffff22;
+  border-radius: 18px;
+  padding: 16px;
+}
+.perk i {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--orange);
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.perk p {
+  color: #d3dbff;
+  font-size: 15.5px;
+}
+.perk b {
+  color: #fff;
+  display: block;
+}

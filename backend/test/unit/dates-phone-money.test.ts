@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  addDays,
-  ageOn,
-  eachDate,
-  isAdult,
-  isDateKey,
-  shiftHours,
-  todayKey,
-} from '../../src/lib/dates.js';
+import { addDays, ageOn, eachDate, isDateKey, shiftHours, todayKey } from '../../src/lib/dates.js';
 import { formatLKR, roundMoney } from '../../src/lib/money.js';
-import { formatPhone, normalisePhone } from '../../src/lib/phone.js';
+import { formatPhone, normalisePhone } from '../../src/shared/phone.js';
 import { slugify } from '../../src/lib/slug.js';
 
 describe('dates', () => {
@@ -42,8 +34,6 @@ describe('dates', () => {
   it('computes age with the birthday boundary', () => {
     expect(ageOn('2008-12-06', '2026-12-06')).toBe(18);
     expect(ageOn('2008-12-07', '2026-12-06')).toBe(17);
-    expect(isAdult('2008-12-06', '2026-12-06')).toBe(true);
-    expect(isAdult('2008-12-07', '2026-12-06')).toBe(false);
   });
 });
 

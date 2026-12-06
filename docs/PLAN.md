@@ -1,6 +1,6 @@
 # Pluggus Media demo: implementation plan
 
-Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestone 1 done. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
+Status: **approved 6 Dec 2026** (Node 24 LTS, TypeScript 6). Milestones 1–2 done; milestone 3 built, waiting for the look review. Sources: the build brief (the main prompt), `CLAUDE.md`, `docs/requirements.md`, `docs/design/design-notes.md`, `docs/design/prototype.html`, `docs/deploy.md`. Where they disagree, the brief wins; the differences are listed in section 9.
 
 ---
 
@@ -129,7 +129,7 @@ Dates: timestamps stored in UTC; shift dates as plain `DATE`; "today" and all da
 2. **Permissions:** one map in `auth/permissions.ts` (e.g. `jobs.manage`, `applications.manage`, `attendance.mark`, `pay.approve`, `requests.read`, `requests.manage`, `reports.all`, `reports.ownJobs`, `staff.manage`, `activity.read`, `settings.manage`) mirroring the brief's table. `requirePermission()` on every admin route; the same map is copied to the frontend (CI checks they match) to hide menus and buttons. "Own jobs" for coordinator reports = jobs where `ownerId` is them.
 3. **Activity log:** a helper `withActivity(tx, staff, entity, id, action, before, after)` called inside the same transaction as each change.
 4. **Files:** multer memory → `file-type` magic-byte check → random key (`cv/<uuid>.pdf`) → `LocalStorage` (dev, `backend/uploads/`) or `S3Storage` (prod, when `S3_BUCKET` is set). Staff call `GET /api/admin/candidates/:id/files/:kind` and get a URL valid for 60 seconds: an S3 presigned URL in production, an HMAC-signed local URL in development.
-5. **Shared form schemas:** `shared/schemas.ts` is copied into both apps; `npm run check:shared` in CI fails if the copies differ.
+5. **Shared code:** the `shared/` folder (constants, age and phone helpers, form schemas) is copied into both apps; `npm run check:shared` in CI fails if the copies differ.
 6. **Open Graph for job pages:** the site is a single-page app, so Facebook's crawler (which doesn't run JavaScript) can't see per-page tags. The "Share on Facebook" link uses `GET /api/share/jobs/:slug`, a tiny server-rendered page with the job's OG tags that redirects people to `/jobs/:slug`. Titles and meta descriptions are also set client-side for every page.
 7. **Sitemap:** `GET /api/sitemap.xml` on the backend lists public routes and open jobs with the `PUBLIC_SITE_URL` host; `robots.txt` is generated at frontend build time and points to it (cross-host sitemaps referenced from robots.txt are allowed).
 8. **Dark mode:** the prototype's `light-dark()` tokens and `data-theme` attribute, plus a theme toggle in the header (system / light / dark, saved in `localStorage`).
@@ -186,3 +186,23 @@ Phones `+9477555xxxx` style (555 pattern), emails `@example.com`, companies "Sam
 | Node | "Node 20+" | "Node 20"; see question 1 |
 
 `docs/prompts.md` and `requirements.md` describe the older plan; I'll leave them as history and treat the brief plus this plan as the source of truth, unless you'd like them rewritten.
+
+## 10. Decision log
+
+Newest last. Add a row whenever a decision changes the stack, the data model or a business rule.
+
+| Date | Decision | Why | By |
+| --- | --- | --- | --- |
+| 2026-12-06 | Node 24 LTS instead of Node 20 | Node 20 reached end of life in April 2026; current tools need Node 22+ | Owner, at plan review |
+| 2026-12-06 | TypeScript 6.0 instead of 7 | typescript-eslint does not support TypeScript 7 yet | Plan (no objection) |
+| 2026-12-06 | Staff auth token in the `Authorization` header, not a cookie | Vercel and Railway are different sites, so API cookies are third-party and often blocked; proxying through Vercel would break 5 MB uploads | Plan |
+| 2026-12-06 | Local Postgres on host port 5433 | Port 5432 is used by another project on the development machine | Milestone 1 |
+| 2026-12-06 | Vitest 5 instead of 4 | Current testing-library jest-dom requires it; supported on Node 24 | Milestone 1 |
+| 2026-12-06 | `prisma` and `tsx` are production dependencies; Prisma pinned to exactly 7.10.1 | Railway runs migrations and the seed in production; npm's `allowScripts` approvals are per version | Milestone 1 |
+| 2026-12-06 | React Router 7.18 (`react-router`) instead of 6 | v6 has security advisories fixed only in v7.18+; v8 needs React 19 | Owner |
+| 2026-12-06 | `Job.duration` stored, recomputed on every save | The job board filters by duration; a stored enum can be indexed | Milestone 2 |
+| 2026-12-06 | One application per candidate per job | Re-applying updates the existing application instead of duplicating it | Milestone 2 |
+| 2026-12-06 | Business-rule details in section 3 ("Rule details decided while building") | Gaps in the brief: ongoing horizon, availability, coverage, replacement, rounding | Milestone 2 |
+| 2026-12-06 | Public job pages show the client's industry ("Food and beverage"), never the client's name | Clients are often confidential; the admin still sees the real name. To confirm at the milestone 3 review | Milestone 3 |
+| 2026-12-06 | Privacy notice is plain text with `## ` headings, rendered as React elements | Staff edit it in Settings; no HTML means nothing typed there can inject markup | Milestone 3 |
+| 2026-12-06 | Job-page Facebook share links to the job page until `/api/share/jobs/:slug` exists | Facebook needs server-rendered Open Graph tags; the share page comes in milestone 4 | Milestone 3 |

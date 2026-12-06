@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import pg from 'pg';
 
 /**
@@ -22,9 +23,10 @@ export default async function setup() {
     await client.end();
   }
 
-  execFileSync('npx', ['prisma', 'migrate', 'deploy'], {
+  // Run Prisma's CLI with this Node directly: no shell, no argument concatenation.
+  const prismaCli = resolve('node_modules/prisma/build/index.js');
+  execFileSync(process.execPath, [prismaCli, 'migrate', 'deploy'], {
     env: { ...process.env, DATABASE_URL: url },
     stdio: 'pipe',
-    shell: process.platform === 'win32',
   });
 }

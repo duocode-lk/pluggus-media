@@ -1,0 +1,44 @@
+.nf {
+  background: linear-gradient(140deg, #121650 0%, #161b5e 45%, #1d3f9e 100%);
+  color: #fff;
+  padding: clamp(56px, 8vw, 112px) 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 40px;
+  align-items: center;
+}
+.code {
+  font: 800 18px var(--font-head);
+  color: var(--orange);
+  letter-spacing: 0.1em;
+}
+.nf h1 {
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 800;
+  margin-top: 10px;
+}
+.nf :global(.lede) {
+  color: #cfd8ff;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+.dial {
+  max-width: 340px;
+  justify-self: center;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .dial {
+    max-width: 220px;
+    order: -1;
+  }
+}

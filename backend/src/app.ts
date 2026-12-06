@@ -5,7 +5,11 @@ import { pinoHttp } from 'pino-http';
 import { corsOrigins } from './config/env.js';
 import { errorHandler, notFoundHandler } from './lib/errors.js';
 import { logger } from './lib/logger.js';
+import { publicReadLimiter } from './lib/rate-limit.js';
 import { healthRouter } from './routes/public/health.js';
+import { jobsRouter } from './routes/public/jobs.js';
+import { metaRouter } from './routes/public/meta.js';
+import { settingsRouter } from './routes/public/settings.js';
 
 export function createApp() {
   const app = express();
@@ -27,6 +31,9 @@ export function createApp() {
 
   const api = express.Router();
   api.use(healthRouter);
+  // Public, read-only pages. The limiter is scoped to these paths so staff traffic is not counted.
+  api.use(['/jobs', '/meta', '/settings'], publicReadLimiter);
+  api.use(metaRouter, settingsRouter, jobsRouter);
   app.use('/api', api);
 
   app.use(notFoundHandler);

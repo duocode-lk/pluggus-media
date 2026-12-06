@@ -34,6 +34,16 @@ Run these in `backend/` or `frontend/`:
 
 GitHub Actions runs all of them on every push (`.github/workflows/ci.yml`).
 
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `npm run seed` says "Set SEED_PASSWORD" | Put a password of 10+ characters, not starting with "change-me", in `backend/.env` and save the file |
+| Every test fails with "Cannot read properties of undefined (reading 'config')" or "Vitest failed to find the current suite" | Seen intermittently on Windows right after many files were saved. Run the tests again. If it keeps happening, check `node_modules/vitest/dist/chunks` is not empty; if it is, run `rm -rf node_modules/vitest && npm install` in that app |
+| `npm ci` fails with EPERM on `esbuild.exe` | A dev server is still running from that folder. Stop it (Ctrl+C) or use `npm install` instead |
+| "port already in use" on 4000 or 5173 | A dev server is already running in another terminal |
+| Prisma reports drift or a missing column | `npx prisma migrate reset` (wipes the local database), then `npm run seed` |
+
 ## More
 
 - `docs/PLAN.md`: architecture, decisions and milestones

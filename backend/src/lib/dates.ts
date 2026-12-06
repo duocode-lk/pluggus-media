@@ -4,7 +4,10 @@
  * "Today" and day boundaries are always taken in Asia/Colombo (UTC+05:30, no daylight saving).
  */
 
-export const TIME_ZONE = 'Asia/Colombo';
+import { colomboToday } from '../shared/age.js';
+
+export { TIME_ZONE } from '../shared/constants.js';
+export { ageOn } from '../shared/age.js';
 export type DateKey = string;
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -15,9 +18,7 @@ export const isDateKey = (s: string): s is DateKey =>
   DATE_KEY.test(s) && toDateKey(fromDateKey(s)) === s;
 
 /** Today's date in Sri Lanka. */
-export function todayKey(now: Date = new Date()): DateKey {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(now);
-}
+export const todayKey = (now: Date = new Date()): DateKey => colomboToday(now);
 
 /** Date (as stored for @db.Date) → "YYYY-MM-DD". */
 export const toDateKey = (d: Date): DateKey => d.toISOString().slice(0, 10);
@@ -62,14 +63,3 @@ export function shiftHours(start: string, end: string): number {
   if (mins <= 0) mins += 24 * 60;
   return mins / 60;
 }
-
-/** Whole years between a date of birth and a given day. */
-export function ageOn(dateOfBirth: DateKey, on: DateKey): number {
-  const [by, bm, bd] = dateOfBirth.split('-').map(Number) as [number, number, number];
-  const [y, m, d] = on.split('-').map(Number) as [number, number, number];
-  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
-}
-
-export const MIN_PROMOTER_AGE = 18;
-export const isAdult = (dateOfBirth: DateKey, on: DateKey = todayKey()): boolean =>
-  ageOn(dateOfBirth, on) >= MIN_PROMOTER_AGE;
